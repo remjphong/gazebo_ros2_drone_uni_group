@@ -1,0 +1,1 @@
+{"schema_version": 1, "mission_id": "east-detour-01", "stamp_ns": 1000000000, "route_id": "east-detour-01", "status": "OK", "gps_valid": true, "path_valid": true, "replan_required": false, "waypoint_reached": false, "waypoints_world_enu_m": [[60, -165, 5.35]], "next_waypoint": {"north_m": 0, "east_m": 6, "down_m": -5}, "outbound_distance_m": 6, "return_distance_m": 6}

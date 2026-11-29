@@ -1,0 +1,1 @@
+{"schema_version": 1, "mission_id": "approach-01", "stamp_ns": 1000000000, "frame_id": "farm_world_enu", "targets": [{"target_id": "crop-A12", "confidence": 0.82, "relative_xyz_m": [5.2, -1.1, -0.3], "world_xyz_m": [60.0, -165.0, 0.35]}]}
