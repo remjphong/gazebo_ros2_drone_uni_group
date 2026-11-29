@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 import math
 
@@ -38,7 +39,7 @@ def load_config():
             )
 
     return config
-    
+
 async def wait_for_connection(drone, connection_config):
     print("[1] Connecting to PX4 SITL...")
 
@@ -57,7 +58,7 @@ async def wait_for_connection(drone, connection_config):
     )
 
     print("Connected.")
-    
+
 async def get_initial_position(drone, safety_config):
     print("[2] Waiting for valid global position and Home...")
 
@@ -148,7 +149,7 @@ def build_mission(home_lat, home_lon, mission_config):
         )
 
     return MissionPlan(mission_items)
-    
+
 # PHONG_WAYPOINT_TIMEOUT_AND_LANDING
 async def first_matching(stream, predicate):
     async for sample in stream:
@@ -169,10 +170,12 @@ async def monitor_progress(drone):
     raise RuntimeError("Mission progress stream ended early.")
 
 
-async def monitor_landing(drone):
+async def monitor_landing(drone, airborne, touchdown):
     await first_matching(drone.telemetry.in_air(), bool)
     print("AIRBORNE_CONFIRMED=1")
+    airborne.set()
     await first_matching(drone.telemetry.in_air(), lambda in_air: not in_air)
+    touchdown.set()
     print("LANDING_CONFIRMED=1")
     await first_matching(drone.telemetry.armed(), lambda armed: not armed)
     print("DISARM_CONFIRMED=1")
@@ -186,20 +189,45 @@ def horizontal_distance_m(home, position):
     return radius * math.hypot(dlat, dlon * cos_lat)
 
 
-async def run_mission(drone, mission_config, plan, home):
+async def handle_decision_rtl(drone, adapter, airborne, touchdown, progress):
+    if not await adapter.wait_for_command(airborne, touchdown):
+        return
+    if touchdown.is_set():
+        raise RuntimeError(f"RTL decision {adapter.decision_id} arrived at touchdown.")
+    progress.cancel()
+    async with asyncio.TaskGroup() as tasks:
+        mode = tasks.create_task(adapter.observe_mode(drone.telemetry.flight_mode()))
+        await adapter.dispatch(drone)
+    print(f"DECISION_RTL_PX4_MODE decision_id={adapter.decision_id} mode={mode.result()}")
+
+
+async def run_mission(drone, mission_config, plan, home, adapter=None):
     await drone.mission.set_return_to_launch_after_mission(
         mission_config["return_to_launch_after_mission"]
     )
     await drone.mission.upload_mission(plan)
     print("MISSION_UPLOADED=1")
 
+    airborne = asyncio.Event()
+    touchdown = asyncio.Event()
     async with asyncio.TaskGroup() as tasks:
-        tasks.create_task(monitor_progress(drone))
-        tasks.create_task(monitor_landing(drone))
+        progress = tasks.create_task(monitor_progress(drone))
+        landing = tasks.create_task(monitor_landing(drone, airborne, touchdown))
         await drone.action.arm()
         print("ARM_ACCEPTED=1")
         await drone.mission.start_mission()
         print("MISSION_STARTED=1")
+        if adapter is not None:
+            decision = tasks.create_task(
+                handle_decision_rtl(drone, adapter, airborne, touchdown, progress)
+            )
+            await landing
+            if adapter.decision_id is None:
+                decision.cancel()
+            else:
+                await decision
+
+    decision_id = adapter.decision_id if adapter is not None else None
 
     position = await first_matching(
         drone.telemetry.position(),
@@ -207,17 +235,18 @@ async def run_mission(drone, mission_config, plan, home):
     )
     error = horizontal_distance_m(home, position)
     print(f"HOME_ERROR_M={error:.3f}")
-    if mission_config["return_to_launch_after_mission"] and error > 2.0:
+    if (decision_id is not None or mission_config["return_to_launch_after_mission"]) and error > 2.0:
         raise RuntimeError(f"Landing exceeded the 2.0 m home tolerance: {error:.3f} m.")
+    return decision_id
 
 
-async def main():
+async def main(args):
     config = load_config()
     connection = config["connection"]
     mission = config["mission"]
     safety = config["safety"]
 
-    drone = System()
+    drone = System(mavsdk_server_address=args.mavsdk_server_address)
     await asyncio.wait_for(
         wait_for_connection(drone, connection),
         timeout=connection["timeout_seconds"],
@@ -235,16 +264,36 @@ async def main():
     )
     print(f"HOME_LAT_LON={home.latitude_deg:.7f},{home.longitude_deg:.7f}")
     plan = build_mission(lat, lon, mission)
-    await asyncio.wait_for(
-        run_mission(drone, mission, plan, home),
-        timeout=safety["mission_timeout_seconds"],
-    )
-    print("WAYPOINT_MISSION=PASS")
+    adapter = None
+    if args.decision_rtl:
+        from decision_rtl_adapter import DecisionRtlAdapter
+
+        adapter = DecisionRtlAdapter()
+    try:
+        decision_id = await asyncio.wait_for(
+            run_mission(drone, mission, plan, home, adapter),
+            timeout=safety["mission_timeout_seconds"],
+        )
+    finally:
+        if adapter is not None:
+            adapter.close()
+
+    if decision_id is None:
+        print("WAYPOINT_MISSION=PASS")
+    else:
+        print(f"DECISION_RTL_COMPLETE decision_id={decision_id} landed=1 disarmed=1")
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Run a PX4 SITL waypoint mission.")
+    parser.add_argument("--mavsdk-server-address", help="Use an existing server on port 50051.")
+    parser.add_argument("--decision-rtl", action="store_true", help="Enable the ROS 2 RTL adapter.")
+    return parser.parse_args()
 
 
 if __name__ == "__main__":
     try:
-        asyncio.run(main())
+        asyncio.run(main(parse_args()))
     except Exception as error:
         import traceback
 

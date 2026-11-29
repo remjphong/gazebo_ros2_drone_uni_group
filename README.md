@@ -43,7 +43,13 @@ test -f "$checkout/simulation/farm_5ha_project/worlds/farm_5ha_project.sdf"
 git rev-parse HEAD
 run="$(mktemp -d)"
 printf 'RUN_DIR=%s\n' "$run"
-python3 -m venv "$run/.venv"
+venv_args=()
+controller_args=(--mavsdk-server-address 127.0.0.1)
+if [[ "${DECISION_RTL:-0}" == 1 ]]; then
+    venv_args+=(--system-site-packages)
+    controller_args+=(--decision-rtl)
+fi
+python3 -m venv "${venv_args[@]}" "$run/.venv"
 python="$run/.venv/bin/python"
 "$python" -m pip install mavsdk-grpc==4.0.5 PyYAML==6.0.3
 if [[ -n "$(ss -H -ltn 'sport = :50051')" || -n "$(ss -H -lun 'sport = :14540')" ]]; then
@@ -55,9 +61,7 @@ grep -Fx '/world/farm_5ha_project/clock' "$run/topics.txt"
 server="$("$python" -c 'from pathlib import Path; import mavsdk_grpc; print(Path(mavsdk_grpc.__file__).resolve().parent / "bin/mavsdk_server")')"
 "$server" -p 50051 --sysid 245 --compid 190 udpin://0.0.0.0:14540 >"$run/mavsdk-server.log" 2>&1 &
 server_pid=$!
-runner=""
 cleanup() {
-    if [[ -n "$runner" ]]; then rm -f -- "$runner"; fi
     kill -TERM "$server_pid" 2>/dev/null || true
     for _ in {1..5}; do
         kill -0 "$server_pid" 2>/dev/null || break
@@ -69,26 +73,6 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-runner="$("$python" - "$checkout" <<'PY'
-import sys
-from pathlib import Path
-
-root = Path(sys.argv[1])
-script = root / "drone-farm/scripts/waypoint_mission.py"
-source = script.read_text(encoding="utf-8")
-old = "    drone = System()"
-if source.count(old) != 1:
-    raise SystemExit("BLOCKED: controller không khớp phiên bản trong hướng dẫn.")
-source = source.replace(old, '    drone = System(mavsdk_server_address="127.0.0.1", port=50051)', 1)
-import tempfile
-
-with tempfile.NamedTemporaryFile(dir=script.parent, prefix=".waypoint-handoff-", suffix=".py", delete=False) as temp:
-    copy = Path(temp.name)
-compile(source, str(copy), "exec")
-copy.write_text(source, encoding="utf-8")
-print(copy)
-PY
-)"
 for ((i=0; i<120; i++)); do
     [[ -n "$(ss -H -ltn 'sport = :50051')" ]] && break
     kill -0 "$server_pid" 2>/dev/null || break
@@ -98,15 +82,26 @@ if [[ -z "$(ss -H -ltn 'sport = :50051')" ]]; then
     cat "$run/mavsdk-server.log" >&2
     exit 1
 fi
-timeout --kill-after=5s 300s "$python" -u "$runner" 2>&1 | tee "$run/mission.log"
-grep -Fx 'MISSION_PROGRESS=4/4' "$run/mission.log"
+printf 'HANDOFF_LOG=%s\n' "$run/mission.log"
+timeout --kill-after=5s 300s "$python" -u \
+    "$checkout/drone-farm/scripts/waypoint_mission.py" "${controller_args[@]}" \
+    2>&1 | tee "$run/mission.log"
 grep -Fx 'LANDING_CONFIRMED=1' "$run/mission.log"
 grep -Fx 'DISARM_CONFIRMED=1' "$run/mission.log"
-grep -Fx 'WAYPOINT_MISSION=PASS' "$run/mission.log"
-printf 'HANDOFF_LOG=%s\n' "$run/mission.log"
+if [[ "${DECISION_RTL:-0}" == 1 ]]; then
+    grep -E '^DECISION_RTL_COMPLETE decision_id=[0-9]+ landed=1 disarmed=1$' "$run/mission.log"
+else
+    grep -Fx 'MISSION_PROGRESS=4/4' "$run/mission.log"
+    grep -Fx 'WAYPOINT_MISSION=PASS' "$run/mission.log"
+fi
 SITL
 ```
 
 Khi thành công, log có `MISSION_PROGRESS=4/4`, xác nhận hạ cánh và disarm, rồi in `WAYPOINT_MISSION=PASS`. Gửi cho nhóm SHA commit hiện ở đầu lệnh, môi trường chạy, `mission.log` và lỗi đầu tiên nếu có.
 
 Xem [hướng dẫn world và kiểm tra LiDAR](simulation/farm_5ha_project/README.md) và [kết quả kiểm thử của Phong](docs/phong-sitl-handoff.md).
+
+
+## 4. Bàn giao adapter RTL
+
+Xem [giao diện ROS 2, lệnh kiểm thử SITL và bằng chứng bàn giao](docs/phong-rtl-adapter.md).
