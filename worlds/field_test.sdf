@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- field_test world (file name must be field_test.sdf).
+     A flat grass field for testing the downward-camera survey: coloured
+     patches on the ground (what a camera should notice) and a few tall
+     obstacles (what the lidar must keep the drone away from).
+     Frame: x = east, y = north, z = up; the drone spawns at (0, 0).
+     Everything is inside the planner area of the existing
+     config/mission.yaml (north -5 to 22, east -5 to 27): no config change. -->
+<sdf version="1.9">
+  <world name="field_test">
+    <physics type="ode">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+    </physics>
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>6e-06 2.3e-05 -4.2e-05</magnetic_field>
+    <atmosphere type="adiabatic"/>
+    <scene>
+      <grid>false</grid>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.8 0.9 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <pose>0 0 -5 0 0 0</pose>
+          <geometry><box><size>100000 100000 10</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>500 500</size></plane></geometry>
+          <material>
+            <ambient>0.45 0.6 0.25 1</ambient>
+            <diffuse>0.45 0.6 0.25 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <light name="sunUTC" type="directional">
+      <pose>0 0 500 0 -0 0</pose>
+      <cast_shadows>true</cast_shadows>
+      <intensity>1</intensity>
+      <direction>0.001 0.625 -0.78</direction>
+      <diffuse>0.904 0.904 0.904 1</diffuse>
+      <specular>0.271 0.271 0.271 1</specular>
+      <attenuation>
+        <range>2000</range><linear>0</linear><constant>1</constant><quadratic>0</quadratic>
+      </attenuation>
+      <spot><inner_angle>0</inner_angle><outer_angle>0</outer_angle><falloff>0</falloff></spot>
+    </light>
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>47.397971057728974</latitude_deg>
+      <longitude_deg> 8.546163739800146</longitude_deg>
+      <elevation>488</elevation>
+    </spherical_coordinates>
+    <model name="patch_1">
+      <static>true</static>
+      <pose>5 3 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>3 2 0.02</size></box></geometry>
+          <material><ambient>0.45 0.3 0.12 1</ambient><diffuse>0.45 0.3 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_2">
+      <static>true</static>
+      <pose>14 2 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>2 2 0.02</size></box></geometry>
+          <material><ambient>0.85 0.75 0.15 1</ambient><diffuse>0.85 0.75 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_3">
+      <static>true</static>
+      <pose>22 4 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>3 3 0.02</size></box></geometry>
+          <material><ambient>0.7 0.62 0.35 1</ambient><diffuse>0.7 0.62 0.35 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_4">
+      <static>true</static>
+      <pose>2 9 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>2 3 0.02</size></box></geometry>
+          <material><ambient>0.85 0.75 0.15 1</ambient><diffuse>0.85 0.75 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_5">
+      <static>true</static>
+      <pose>11 8 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>4 2 0.02</size></box></geometry>
+          <material><ambient>0.45 0.3 0.12 1</ambient><diffuse>0.45 0.3 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_6">
+      <static>true</static>
+      <pose>19 9 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>2 2 0.02</size></box></geometry>
+          <material><ambient>0.18 0.3 0.1 1</ambient><diffuse>0.18 0.3 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_7">
+      <static>true</static>
+      <pose>6 15 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>3 3 0.02</size></box></geometry>
+          <material><ambient>0.7 0.62 0.35 1</ambient><diffuse>0.7 0.62 0.35 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_8">
+      <static>true</static>
+      <pose>13 16 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>2 3 0.02</size></box></geometry>
+          <material><ambient>0.45 0.3 0.12 1</ambient><diffuse>0.45 0.3 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_9">
+      <static>true</static>
+      <pose>23 13 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>3 2 0.02</size></box></geometry>
+          <material><ambient>0.85 0.75 0.15 1</ambient><diffuse>0.85 0.75 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_10">
+      <static>true</static>
+      <pose>0 19 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>2 2 0.02</size></box></geometry>
+          <material><ambient>0.45 0.3 0.12 1</ambient><diffuse>0.45 0.3 0.12 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_11">
+      <static>true</static>
+      <pose>9 20 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>3 1.5 0.02</size></box></geometry>
+          <material><ambient>0.85 0.75 0.15 1</ambient><diffuse>0.85 0.75 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="patch_12">
+      <static>true</static>
+      <pose>25 18 0.01 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>1.5 3 0.02</size></box></geometry>
+          <material><ambient>0.18 0.3 0.1 1</ambient><diffuse>0.18 0.3 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pole_1">
+      <static>true</static>
+      <pose>8 12 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3</radius><length>4.0</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>4.0</length></cylinder></geometry>
+          <material><ambient>0.55 0.55 0.55 1</ambient><diffuse>0.55 0.55 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pole_2">
+      <static>true</static>
+      <pose>17 6 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3</radius><length>4.0</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>4.0</length></cylinder></geometry>
+          <material><ambient>0.55 0.55 0.55 1</ambient><diffuse>0.55 0.55 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="pole_3">
+      <static>true</static>
+      <pose>12 19 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3</radius><length>4.0</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>4.0</length></cylinder></geometry>
+          <material><ambient>0.55 0.55 0.55 1</ambient><diffuse>0.55 0.55 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="tree">
+      <static>true</static>
+      <pose>4 14 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.5</radius><length>4.0</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.5</radius><length>4.0</length></cylinder></geometry>
+          <material><ambient>0.35 0.22 0.1 1</ambient><diffuse>0.35 0.22 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="shed">
+      <static>true</static>
+      <pose>22 16 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>3.0 2.0 2.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>3.0 2.0 2.5</size></box></geometry>
+          <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

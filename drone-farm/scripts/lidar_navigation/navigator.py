@@ -75,7 +75,7 @@ class Navigator:
             self.trail.append((north, east))
 
     async def fly_target(self, index, count, target, final, still_wanted=None,
-                         next_target=None):
+                         next_target=None, speed=None, yaw=None, on_tick=None, reach=None):
         """Returns 'reached', 'skipped' (target unusable), 'failed', or
         'obsolete' (still_wanted() became False: the target is no longer
         worth flying to).
@@ -83,10 +83,27 @@ class Navigator:
         still_wanted: optional async function, asked about once a second.
         next_target: where the drone goes after this one, if known; it sets
         how much to slow down for the turn at this target.
+        speed: cruise speed for this leg (default --speed); the corner and
+        waypoint speeds are never above it.
+        yaw: keep facing this heading (degrees, 0 = north) for the whole leg
+        instead of facing the direction of travel. The drone first turns to
+        it, in place, before moving.
+        reach: how close (m) counts as arrived, instead of --tolerance /
+        --corner-radius (used to stop exactly where a photo is wanted).
+        on_tick: optional function called every control step with the
+        position and heading (north, east, heading); used to take photos.
         """
         args, tracker, ctrl = self.args, self.tracker, self.ctrl
-        reach = args.tolerance if final else args.corner_radius
-        lookahead = max(0.5, args.speed)
+        if reach is None:
+            reach = args.tolerance if final else args.corner_radius
+        cruise = args.speed if speed is None else min(speed, args.speed)
+        corner_v = min(args.corner_speed, cruise)
+        turn_v = min(args.turn_speed, cruise)
+        waypoint_v = min(args.waypoint_speed, cruise)
+        lookahead = max(0.5, cruise)
+        if yaw is not None:
+            self.yaw_target = yaw % 360.0
+        turn_limit = 30.0 if yaw is not None else args.turn_in_place
 
         t_start = time.monotonic()
         last_tick = t_start
@@ -114,6 +131,8 @@ class Navigator:
                 north, east, heading = tracker.pose()
                 self._account(north, east)
                 dist = math.hypot(target.north_m - north, target.east_m - east)
+                if on_tick is not None:
+                    on_tick(north, east, heading)
 
                 if dist <= reach:
                     return "reached"
@@ -195,19 +214,18 @@ class Navigator:
                             end_speed = 0.2
                         else:
                             end_speed = leg_end_speed(
-                                pts, next_target, args.speed,
-                                args.corner_speed, args.turn_speed,
-                                args.waypoint_speed)
+                                pts, next_target, cruise,
+                                corner_v, turn_v, waypoint_v)
                         v_limit = speed_limit_ahead(
-                            pts, args.speed, args.corner_speed,
-                            args.turn_speed, args.plan_decel,
+                            pts, cruise, corner_v,
+                            turn_v, args.plan_decel,
                             end_speed=end_speed,
                             end_at=max(0.0, remaining - reach))
                         # Speed up again gently after a turn or a stop: the
                         # cap grows from the speed the leg started at.
                         speed_cap += args.plan_accel * dt
                         v_limit = min(v_limit, speed_cap)
-                        ratio = min(1.0, v_limit / args.speed)
+                        ratio = min(1.0, v_limit / cruise)
                         lead = max(min(0.4, lookahead), lookahead * ratio)
                         slowing = ratio < 0.9
                     carrot_d = min(lead, remaining)
@@ -236,7 +254,16 @@ class Navigator:
 
                     carrot = point_along(pts, carrot_d)
 
-                    if not args.hold_yaw:
+                    if yaw is not None:
+                        err = abs(angle_diff(self.yaw_target, heading))
+                        if turning and err < 10.0:
+                            turning = False
+                        elif not turning and err > turn_limit:
+                            turning = True
+                        if turning:
+                            state = "turning"
+                            carrot = Point2D(north, east)
+                    elif not args.hold_yaw:
                         to_carrot = math.hypot(
                             carrot.north_m - north, carrot.east_m - east
                         )

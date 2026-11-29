@@ -27,6 +27,15 @@ def build_parser():
                              "known map again and again until nothing "
                              "reachable is unexplored, then return to the "
                              "start. The map is saved for later runs")
+    parser.add_argument("--survey", nargs="?", const="area",
+                        choices=["area", "walls"],
+                        help="photo survey, then return to the start. "
+                             "`--survey` or `--survey area`: lanes over the "
+                             "whole flight area for a downward-looking camera. "
+                             "`--survey walls`: lanes along every obstacle "
+                             "surface on the saved map (run --explore first) "
+                             "for a sideways-looking camera. A photo position "
+                             "is logged every photo spacing")
     parser.add_argument("--explore-timeout", type=float, default=900.0,
                         help="stop exploring after this many seconds and go "
                              "home (default 900)")
@@ -176,8 +185,8 @@ def main():
            args.plan_decel, args.plan_accel) <= 0:
         sys.exit("ERROR: --corner-speed, --turn-speed, --waypoint-speed, "
                  "--plan-decel and --plan-accel must be positive.")
-    if args.explore and args.target:
-        sys.exit("ERROR: use either --explore or --target, not both.")
+    if sum(map(bool, (args.explore, args.survey, args.target))) > 1:
+        sys.exit("ERROR: use only one of --explore, --survey and --target.")
     if args.min_frontier < 1 or args.explore_timeout <= 0:
         sys.exit("ERROR: --min-frontier must be at least 1 and "
                  "--explore-timeout positive.")
@@ -190,7 +199,7 @@ def main():
         if not args.address:
             args.address = (config.get("connection") or {}).get("address")
 
-        if args.explore:
+        if args.explore or args.survey:
             targets = []  # chosen by the drone itself
         elif args.target:
             targets = [parse_target(t) for t in args.target]

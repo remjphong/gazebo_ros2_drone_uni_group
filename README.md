@@ -5,7 +5,7 @@ builds an obstacle map as it flies, plans paths around obstacles, remembers the
 map between runs, and can explore an unknown field by itself.
 
 The scanning of crops (insects, diseases) with the RGB camera is a separate
-piece of work; see "For the inspection / coverage work" below.
+piece of work; see "For the camera and detection work" below.
 
 ## Requirements
 
@@ -66,6 +66,9 @@ requirements.txt               Python dependencies
 | `paths.py` | Path geometry and speed planning (slow down before turns) |
 | `exploration.py` | Finding the edges of what has been seen (frontiers) |
 | `navigator.py` | Flying to targets and exploring (`Navigator`) |
+| `area_plan.py` | Plans an area survey for a downward-looking camera: lanes over the whole flight area (no flying) |
+| `survey_plan.py` | Plans a wall survey for a sideways-looking camera: lanes along obstacle surfaces (no flying) |
+| `survey.py` | Flies either survey and logs each photo position |
 | `mission.py` | Takeoff, running a flight, landing |
 | `reporting.py` | The timing summary and the CSV flight log |
 | `cli.py` | Command-line options |
@@ -76,6 +79,8 @@ With the simulator up and no other MAVSDK script running:
 
 ```bash
 python3 scripts/online_navigation.py --explore       # explore the field, then return home
+python3 scripts/online_navigation.py --survey        # photo survey over the whole flight area (downward camera)
+python3 scripts/online_navigation.py --survey walls  # lanes along obstacle surfaces (sideways camera; needs a saved map)
 python3 scripts/online_navigation.py --target 8,8    # fly to one point (north,east in metres)
 python3 scripts/online_navigation.py                 # fly the targets in config/mission.yaml
 ```
@@ -109,6 +114,10 @@ flow and are no longer used.
   It is one file, overwritten by every flight, so logs do not pile up. Copy it
   elsewhere to keep one.
 
+- `scripts/flight_logs/survey_photos.csv`: with `--survey`, one row per photo
+  (time, position, altitude, heading, and the planned position and heading).
+  Overwritten by every survey.
+
 Analyze the latest flight:
 
 ```bash
@@ -123,28 +132,89 @@ The drone connects, takes off, flies to the targets (or explores) while mapping
 with the lidar, returns to the start, lands, saves the map, and prints a timing
 summary.
 
-## For the inspection / coverage work
+## For the camera and detection work
 
-The lidar navigation is a safety layer: it flies to any point without hitting
-anything, using only what the lidar has confirmed to be free. A coverage planner
-can sit on top of it:
+This section is for whoever builds the camera and the crop detection. The
+drone side (flying, avoiding obstacles, covering a field) is done; it produces
+a list of photo positions. Nothing in it takes a picture or looks at one yet.
+That part is yours.
 
-- `path_planning.py` and `occupancy_grid.py` are the planner and the map.
-- `Navigator.fly_target(index, count, target, final, still_wanted=None,
-  next_target=None)` in `lidar_navigation/navigator.py` flies to one point
-  (a `Point2D`: north and east in metres) with obstacle avoidance. It returns
-  `"reached"`, `"skipped"` (target unusable), `"failed"` or `"obsolete"`
-  (`still_wanted()` turned False). Pass `next_target` so the drone slows down
-  correctly for the turn.
-- By default the drone turns to face its direction of travel. `--hold-yaw`
-  keeps the heading fixed, which is a starting point for a sideways-looking
-  camera, but proper control of the heading along a lane is not built yet.
+### What the drone does
 
-Not built yet (the coverage work will need them):
+Run `python3 scripts/online_navigation.py --survey` with the simulator up. The
+drone takes off, flies parallel lanes over the whole flight area, and passes
+every planned photo position. At each one it writes a row to
+`scripts/flight_logs/survey_photos.csv` and calls your code. It then plans up
+to two extra passes over any ground it missed, returns to the start and lands.
+The last lines it prints say how much of the ground the photos would show.
 
-- pausing in place and resuming, for example to hover for a photo
-- a position, heading and time stamp for each photo
-- generating lanes between the crop rows from the saved map
+The lidar is only the safety sensor: it stops the drone from hitting
+obstacles at flight height. It plays no part in what the camera sees.
+
+### What each photo row contains
+
+| Column | Meaning |
+|---|---|
+| `photo` | photo number, from 1 |
+| `stop` | which lane (or extra viewpoint) it belongs to |
+| `time` | wall-clock time, `HH:MM:SS` |
+| `north`, `east` | where the drone was, in metres from its start point |
+| `alt` | height above the start point, in metres |
+| `heading` | which way the drone faced, in degrees (0 = north, 90 = east) |
+| `plan_north`, `plan_east`, `plan_yaw` | where the planner wanted the photo |
+
+To tie a detection back to the field, keep the image file name next to its
+row. To work out where something in an image is on the ground, use `north`,
+`east`, `alt`, `heading` and the camera's field of view.
+
+### How to take the picture
+
+`Surveyor` (in `scripts/lidar_navigation/survey.py`) calls
+`on_photo(row)` at every photo position, with `row` a dictionary holding the
+columns above. It is created in `scripts/lidar_navigation/mission.py` (search
+for `Surveyor(`); pass your function as `on_photo=`.
+
+- **Keep the function fast.** It runs inside the loop that flies the drone, so
+  saving a big image there would make the drone hesitate. Put the job in a
+  queue or a thread and return at once.
+- The drone is moving (about 1.5 to 2 m/s, or whatever `--speed` is) when the
+  picture is wanted. It does not stop for photos. If motion blur is a problem,
+  lower `--speed`.
+
+### What the planner assumes about the camera
+
+These are set in `DownCamera` in `scripts/lidar_navigation/area_plan.py`. Change
+them if the real camera differs, or lanes will be spaced wrongly.
+
+- It looks straight down.
+- The wider side of the image lies across the direction of travel.
+- The heading stays fixed (north) for the whole survey, so every image has the
+  same orientation and the drone flies some lanes backwards.
+- The field of view is 69 degrees wide and 42 degrees tall (the current model's
+  camera). One photo covers roughly `2.5 x altitude` metres across and
+  `1.4 x altitude` along. Lanes overlap 30% sideways and photos 40% along a
+  lane, so a drone that drifts a little still leaves no gaps.
+
+Fly higher for fewer lanes and photos, lower for finer detail: `--altitude`
+decides it. The planner works out the spacing itself.
+
+### Other options
+
+- `--survey walls` flies lanes along obstacle surfaces for a camera that looks
+  sideways. It needs a saved map first (run `--explore`) and flies at 0.7 m/s.
+- `scripts/test_area.py` checks the area planner without any simulator, and
+  `scripts/test_survey.py` does the same for the wall planner.
+- For a different flight area, edit `planner` in `config/mission.yaml`
+  (minimum and maximum north and east, in metres from the start point). The
+  survey covers exactly that box.
+
+### Not built yet
+
+- the camera itself, and anything that looks at the images
+- a model whose camera looks down (the current one looks forward)
+- resuming a survey across several batteries: today it is one flight. A large
+  field (hundreds of metres across) cannot be done on one battery
+- a map and settings for the large `farm_5ha` world
 
 ## Known issues
 
@@ -161,4 +231,6 @@ Not built yet (the coverage work will need them):
   at least three flights.
 - **Leftover code.** `plan_route.py` and `plan_from_lidar.py` still contain old
   command-line tools that nothing uses.
-- **No automated tests are in the repository yet.**
+- **Few automated tests.** Only the two survey planners have tests in the
+  repository (`scripts/test_area.py`, `scripts/test_survey.py`). The navigation
+  code itself has none yet.

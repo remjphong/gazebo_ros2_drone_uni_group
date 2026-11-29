@@ -22,6 +22,7 @@ from .lidar import LidarStream
 from .mapping import MapService, Mapper, load_grid, persist_map
 from .navigator import Navigator
 from .reporting import FlightLogger, Stats
+from .survey import Surveyor
 
 
 # ----------------------------------------------------------------------
@@ -142,6 +143,10 @@ async def run(args, planner, grid, targets):
                 logger = None
         if args.explore:
             success = await nav.explore()
+        elif args.survey:
+            success = await Surveyor(
+                nav, args, args.log_dir / "survey_photos.csv",
+                mode=args.survey).run()
         else:
             success = await nav.run(targets)
         if logger is not None:
