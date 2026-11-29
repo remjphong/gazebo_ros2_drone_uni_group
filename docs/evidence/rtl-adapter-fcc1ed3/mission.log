@@ -1,0 +1,23 @@
+[1] Connecting to PX4 SITL...
+Connected.
+[2] Waiting for valid global position and Home...
+Start latitude:  37.4108125
+Start longitude: -122.0002229
+HOME_LAT_LON=37.4108122,-122.0002227
+WP1: lat=37.4108125, lon=-122.0001664, altitude=5.0 m
+WP2: lat=37.4108844, lon=-122.0001664, altitude=5.0 m
+WP3: lat=37.4108844, lon=-122.0002229, altitude=5.0 m
+WP4: lat=37.4108125, lon=-122.0002229, altitude=5.0 m
+MISSION_UPLOADED=1
+ARM_ACCEPTED=1
+MISSION_STARTED=1
+MISSION_PROGRESS=0/4
+AIRBORNE_CONFIRMED=1
+DECISION_RTL_READY=/decision/command
+DECISION_RTL_RECEIVED decision_id=42
+DECISION_RTL_MAVSDK decision_id=42 result=accepted
+DECISION_RTL_PX4_MODE decision_id=42 mode=RETURN_TO_LAUNCH
+LANDING_CONFIRMED=1
+DISARM_CONFIRMED=1
+HOME_ERROR_M=0.038
+DECISION_RTL_COMPLETE decision_id=42 landed=1 disarmed=1
