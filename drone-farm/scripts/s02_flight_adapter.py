@@ -176,7 +176,6 @@ class S02FlightAdapter:
         self.last_decision_id = decision_id
         if sig == self.last_executed_sig:
             return
-        self.last_executed_sig = sig
         self.motion_state = "ACCEPTED"
         self._publish_motion()
 
@@ -191,23 +190,23 @@ class S02FlightAdapter:
                     self._publish_motion()
                     return
                 if not self.armed:
-                    try:
-                        await drone.action.arm()
-                        print("ARM_ACCEPTED=1", flush=True)
-                    except Exception as arm_exc:
-                        print(f"[B-WARN] Standard arm() denied ({arm_exc}), waiting 1.5s & using arm_force()...", flush=True)
-                        await asyncio.sleep(1.5)
-                        await drone.action.arm_force()
-                        print("ARM_FORCE_ACCEPTED=1", flush=True)
+                    await drone.action.arm()
+                    print("ARM_ACCEPTED=1", flush=True)
+                    await asyncio.sleep(0.5)
                 if not self.in_air or self.cur_rel_alt < 2.5:
                     target_alt = max(4.0, abs(float(wp["down_m"])))
                     await drone.action.set_takeoff_altitude(target_alt)
                     await drone.action.takeoff()
                     for _ in range(120):
-                        if self.in_air and self.cur_rel_alt >= (target_alt - 0.6):
+                        if self.in_air and self.cur_rel_alt >= 2.6:
                             break
                         await asyncio.sleep(0.25)
+                    if self.cur_rel_alt < 2.5:
+                        print(f"[B-RETRY] Climb incomplete (alt={self.cur_rel_alt:.2f}m), retrying next cycle...", flush=True)
+                        self.last_executed_sig = None
+                        return
                     print(f"AIRBORNE_CONFIRMED=1 alt={self.cur_rel_alt:.2f}m", flush=True)
+                self.last_executed_sig = sig
 
                 lat, lon, abs_alt = ned_offset_to_gps(
                     self.home_lat, self.home_lon, self.home_abs_alt,
@@ -223,6 +222,7 @@ class S02FlightAdapter:
                 await drone.action.goto_location(lat, lon, abs_alt, 0.0)
 
             elif action == "SPRAY_TARGET":
+                self.last_executed_sig = sig
                 if self.in_air:
                     await drone.action.hold()
                 self.spray_count += 1
@@ -234,6 +234,7 @@ class S02FlightAdapter:
                 self._publish_motion()
 
             elif action == "HOLD_POSITION":
+                self.last_executed_sig = sig
                 if self.in_air:
                     await drone.action.hold()
                 self.motion_state = "SUCCEEDED"
@@ -241,6 +242,7 @@ class S02FlightAdapter:
                 print(f"HOLD_CONFIRMED=1 decision_id={decision_id}", flush=True)
 
             elif action == "RETURN_TO_LAUNCH":
+                self.last_executed_sig = sig
                 now_ts = asyncio.get_running_loop().time()
                 if not self.rtl_dispatched or (self.in_air and self.flight_mode != "RETURN_TO_LAUNCH" and (now_ts - self.last_rtl_sent_ts) > 4.0):
                     self.rtl_dispatched = True
@@ -251,6 +253,7 @@ class S02FlightAdapter:
                     print(f"RTL_DISPATCHED=1 decision_id={decision_id} mode={self.flight_mode}", flush=True)
 
             elif action in ("LAND", "EMERGENCY"):
+                self.last_executed_sig = sig
                 if not self.land_dispatched:
                     self.land_dispatched = True
                     self.motion_state = "EXECUTING"
@@ -319,16 +322,19 @@ class S02FlightAdapter:
                 self.home_abs_alt = home.absolute_altitude_m
                 break
         print(f"HOME_CONFIRMED lat={self.home_lat:.7f} lon={self.home_lon:.7f} home_enu={self.home_enu}", flush=True)
-        print("[B-2b] Waiting for PX4 pre-arm checks (is_armable)...", flush=True)
-        try:
-            async def _wait_armable():
-                async for health in drone.telemetry.health():
-                    if health.is_armable:
-                        break
-            await asyncio.wait_for(_wait_armable(), timeout=15.0)
-            print("ARMABLE_CONFIRMED=1", flush=True)
-        except asyncio.TimeoutError:
-            print("[B-WARN] is_armable timeout after 15s; will use arm_force() fallback if needed.", flush=True)
+        print("[B-2b] Waiting for PX4 EKF2 & pre-arm checks (is_armable)...", flush=True)
+        armable_ok = False
+        for sec in range(45):
+            async for health in drone.telemetry.health():
+                if health.is_armable and health.is_global_position_ok and health.is_local_position_ok:
+                    armable_ok = True
+                break
+            if armable_ok:
+                print(f"ARMABLE_CONFIRMED=1 (after {sec}s)", flush=True)
+                break
+            if sec % 3 == 0:
+                print(f"  ... calibrating EKF2 ({sec}s/45s)", flush=True)
+            await asyncio.sleep(1.0)
 
         telem_task = asyncio.create_task(self._telemetry_tasks(drone))
         try:

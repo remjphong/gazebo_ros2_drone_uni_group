@@ -68,7 +68,7 @@ class FarmDemoHud(Node):
             except Exception:
                 self.root = None
 
-        self.timer = self.create_timer(0.10, self._render)
+        self.timer = self.create_timer(0.25, self._render)
         self.get_logger().info(f"Ground Control HUD started (tk_gui={self.root is not None}, snapshot={self.snapshot_path}).")
 
     def _inject_battery(self, pct: float):
