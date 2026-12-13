@@ -55,4 +55,4 @@ unset PX4_GZ_MODEL_NAME PX4_GZ_STANDALONE PX4_SYS_AUTOSTART
 export PX4_GZ_WORLD=farm_5ha_project
 export PX4_GZ_MODEL_POSE="$pose"
 export PX4_SIM_MODEL="$sim_model"
-make px4_sitl "$target"
+make px4_sitl "$target" </dev/null

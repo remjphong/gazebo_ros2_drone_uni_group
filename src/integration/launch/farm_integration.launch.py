@@ -10,6 +10,8 @@ def generate_launch_description():
     mission_id = LaunchConfiguration("mission_id", default="approach-01")
     nav_mode = LaunchConfiguration("nav_mode", default="approach")
     camera_topic = LaunchConfiguration("camera_topic", default="/farm_5ha/reference/image")
+    verify_after_spray = LaunchConfiguration("verify_after_spray", default="false")
+    multi_target_demo = LaunchConfiguration("multi_target_demo", default="false")
 
     decision_cfg = os.path.join(get_package_share_directory("decision_module"), "config", "decision_params.yaml")
     nav_cfg = os.path.join(get_package_share_directory("navigation_module"), "config", "navigation_config.yaml")
@@ -31,7 +33,7 @@ def generate_launch_description():
         package="decision_module",
         executable="decision_node",
         name="decision_node",
-        parameters=[decision_cfg, {"mission_id": mission_id}],
+        parameters=[decision_cfg, {"mission_id": mission_id, "verify_after_spray": verify_after_spray}],
         output="screen",
     )
 
@@ -47,7 +49,7 @@ def generate_launch_description():
         package="perception_module",
         executable="perception_node",
         name="perception_node",
-        parameters=[perc_cfg, {"mission_id": mission_id, "camera_topic": camera_topic}],
+        parameters=[perc_cfg, {"mission_id": mission_id, "camera_topic": camera_topic, "multi_target_demo": multi_target_demo}],
         output="screen",
     )
 
@@ -55,6 +57,8 @@ def generate_launch_description():
         DeclareLaunchArgument("mission_id", default_value="approach-01"),
         DeclareLaunchArgument("nav_mode", default_value="approach"),
         DeclareLaunchArgument("camera_topic", default_value="/farm_5ha/reference/image"),
+        DeclareLaunchArgument("verify_after_spray", default_value="false"),
+        DeclareLaunchArgument("multi_target_demo", default_value="false"),
         gz_bridge,
         decision_node,
         navigation_node,

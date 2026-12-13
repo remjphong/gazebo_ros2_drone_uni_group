@@ -91,6 +91,7 @@ class S02FlightAdapter:
         self.waypoint_index = 0
         self.rtl_dispatched = False
         self.land_dispatched = False
+        self.sortie_count = 0
         self.spray_count = 0
 
     def close(self):
@@ -321,9 +322,23 @@ class S02FlightAdapter:
                         self.home_lat, self.home_lon, self.home_enu,
                     )
                     err = math.hypot(pose_enu[0] - self.home_enu[0], pose_enu[1] - self.home_enu[1])
-                    print(f"LANDING_CONFIRMED=1 DISARM_CONFIRMED=1 HOME_ERROR_M={err:.3f}", flush=True)
-                    print("S02_FLIGHT_ADAPTER=PASS", flush=True)
-                    break
+                    if self.args.multi_sortie and self.sortie_count < 1:
+                        self.sortie_count += 1
+                        print(f"SORTIE_1_LANDED=1 HOME_ERROR_M={err:.3f} -> SIMULATING_BATTERY_SWAP_95%", flush=True)
+                        for _ in range(30):
+                            self.executor.spin_once(timeout_sec=0)
+                            self._publish_periodic()
+                            await asyncio.sleep(0.1)
+                        self.override_battery = 95.0
+                        self.rtl_dispatched = False
+                        self.land_dispatched = False
+                        self.last_executed_sig = None
+                        self.motion_state = "ACCEPTED"
+                        print("BATTERY_SWAPPED_95_PERCENT=1 -> RESUMING_MISSION", flush=True)
+                    else:
+                        print(f"LANDING_CONFIRMED=1 DISARM_CONFIRMED=1 HOME_ERROR_M={err:.3f}", flush=True)
+                        print("S02_FLIGHT_ADAPTER=PASS", flush=True)
+                        break
                 await asyncio.sleep(0.1)
         finally:
             telem_task.cancel()
@@ -337,7 +352,8 @@ def main():
     parser.add_argument("--mission-id", default="approach-01")
     parser.add_argument("--battery-percent", type=float, default=88.0)
     parser.add_argument("--scenarios", default=str(SCENARIOS_DEFAULT))
-    parser.add_argument("--max-seconds", type=float, default=360.0)
+    parser.add_argument("--max-seconds", type=float, default=420.0)
+    parser.add_argument("--multi-sortie", action="store_true")
     args = parser.parse_args()
 
     adapter = S02FlightAdapter(args)

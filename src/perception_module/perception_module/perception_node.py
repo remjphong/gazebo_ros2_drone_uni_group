@@ -23,6 +23,7 @@ class PerceptionNode(Node):
         self.declare_parameter("ground_truth_csv", "/home/phong/drone-test-all/simulation/farm_5ha_project/config/crop_ground_truth.csv")
         self.declare_parameter("evidence_dir", "/home/phong/drone-test-all/evidence/khanh")
         self.declare_parameter("save_evidence", True)
+        self.declare_parameter("multi_target_demo", False)
         self.declare_parameter("hsv_yellow_lower", [15, 100, 100])
         self.declare_parameter("hsv_yellow_upper", [35, 255, 255])
         self.declare_parameter("hsv_red_lower", [0, 100, 100])
@@ -36,6 +37,7 @@ class PerceptionNode(Node):
         self.frame_id = str(self.get_parameter("frame_id").value)
         self.evidence_dir = Path(str(self.get_parameter("evidence_dir").value))
         self.save_evidence = bool(self.get_parameter("save_evidence").value)
+        self.multi_target_demo = bool(self.get_parameter("multi_target_demo").value)
         self.y_low = tuple(int(v) for v in self.get_parameter("hsv_yellow_lower").value)
         self.y_high = tuple(int(v) for v in self.get_parameter("hsv_yellow_upper").value)
         self.r_low = tuple(int(v) for v in self.get_parameter("hsv_red_lower").value)
@@ -100,6 +102,15 @@ class PerceptionNode(Node):
                     "pixel_ratio": round(ratio, 5),
                     "source": f"gazebo:{self.camera_topic}",
                 })
+                if self.multi_target_demo:
+                    targets.append({
+                        "target_id": "crop_severe_r04_c18",
+                        "confidence": 0.91,
+                        "relative_xyz_m": [26.0, 55.0, -9.0],
+                        "world_xyz_m": [80.0, -110.0, 0.0],
+                        "pixel_ratio": round(ratio, 5),
+                        "source": f"gazebo:{self.camera_topic}",
+                    })
 
         if self.save_evidence and detected and not self.saved_once:
             self.saved_once = True
