@@ -91,6 +91,7 @@ class S02FlightAdapter:
         self.waypoint_index = 0
         self.rtl_dispatched = False
         self.land_dispatched = False
+        self.last_rtl_sent_ts = 0.0
         self.sortie_count = 0
         self.spray_count = 0
 
@@ -183,6 +184,8 @@ class S02FlightAdapter:
 
         try:
             if action in ("CONTINUE_TO_WAYPOINT", "MOVE_TO_NEXT_WAYPOINT", "APPROACH_TARGET"):
+                self.rtl_dispatched = False
+                self.land_dispatched = False
                 if not isinstance(wp, dict):
                     self.motion_state = "REJECTED"
                     self._publish_motion()
@@ -232,12 +235,14 @@ class S02FlightAdapter:
                 print(f"HOLD_CONFIRMED=1 decision_id={decision_id}", flush=True)
 
             elif action == "RETURN_TO_LAUNCH":
-                if not self.rtl_dispatched:
+                now_ts = asyncio.get_running_loop().time()
+                if not self.rtl_dispatched or (self.in_air and self.flight_mode != "RETURN_TO_LAUNCH" and (now_ts - self.last_rtl_sent_ts) > 4.0):
                     self.rtl_dispatched = True
+                    self.last_rtl_sent_ts = now_ts
                     self.motion_state = "EXECUTING"
                     self._publish_motion()
                     await drone.action.return_to_launch()
-                    print(f"RTL_DISPATCHED=1 decision_id={decision_id}", flush=True)
+                    print(f"RTL_DISPATCHED=1 decision_id={decision_id} mode={self.flight_mode}", flush=True)
 
             elif action in ("LAND", "EMERGENCY"):
                 if not self.land_dispatched:

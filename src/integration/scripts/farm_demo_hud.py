@@ -143,7 +143,8 @@ class FarmDemoHud(Node):
         bat = self.drone.get("battery_percent", 0.0)
         pose = self.drone.get("pose_world_enu", [0.0, 0.0, 0.0])
         targets = self.perc.get("targets") or []
-        t_str = f"{targets[0]['target_id']} (conf={targets[0]['confidence']:.2f})" if targets else "None"
+        cmd_tid = self.cmd.get("target_id")
+        t_str = f"{cmd_tid}" if cmd_tid else (f"{targets[0]['target_id']} (conf={targets[0]['confidence']:.2f})" if targets else "None")
 
         cv2.rectangle(cam_pane, (0, 480), (640, 580), (18, 22, 26), -1)
         act_color = (0, 220, 255) if spray else ((0, 120, 255) if "RTL" in action or "HOLD" in action else (80, 230, 120))

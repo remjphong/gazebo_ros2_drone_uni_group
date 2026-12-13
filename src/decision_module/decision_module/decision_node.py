@@ -59,6 +59,8 @@ class DecisionNode(Node):
         self.sprayed_records: list[tuple[str, list[float]]] = []
         self.verified_targets: set[str] = set()
         self.low_bat_injected = False
+        self.low_bat_approach_started_at: float | None = None
+        self.recharging_rtl_active = False
 
         self.create_subscription(String, "/drone/status", lambda msg: self._receive("drone", msg), 10)
         self.create_subscription(String, "/navigation/status", lambda msg: self._receive("navigation", msg), 10)
@@ -132,17 +134,32 @@ class DecisionNode(Node):
 
             decision = self.engine.decide(drone, navigation, environment, motion, perception)
 
-            # Trigger low battery mid-way toward 2nd diseased crop in verify_after_spray demo
+            if self.recharging_rtl_active:
+                if float(drone.get("battery_percent", 0.0)) >= 90.0:
+                    self.recharging_rtl_active = False
+                    self.get_logger().info("Battery recharged to >=90% -> Resuming remaining diseased targets.")
+                else:
+                    drone = dict(drone, battery_percent=14.0)
+                    decision = Decision(RETURN_TO_LAUNCH, "HIGH", "Low battery mid-sortie: returning to recharge")
+
+            # Trigger low battery 3.5s after starting approach toward 2nd diseased crop
             if (
                 self.verify_after_spray
                 and not self.low_bat_injected
                 and len(self.completed_targets) == 1
                 and decision.action == "APPROACH_TARGET"
             ):
-                self.low_bat_injected = True
-                self.get_logger().warning("Simulated battery drop (14%) while approaching 2nd target -> Triggering RTL!")
-                self._publish_json(self.fault_pub, {"battery_percent": 14.0})
-                decision = Decision(RETURN_TO_LAUNCH, "HIGH", "Low battery mid-sortie: returning to recharge")
+                now_mono = time.monotonic()
+                if self.low_bat_approach_started_at is None:
+                    self.low_bat_approach_started_at = now_mono
+                elif (now_mono - self.low_bat_approach_started_at) >= 3.5:
+                    self.low_bat_injected = True
+                    self.recharging_rtl_active = True
+                    if self.data["drone"] is not None:
+                        self.data["drone"]["battery_percent"] = 14.0
+                    self.get_logger().warning("Simulated battery drop (14%) mid-route to 2nd target -> Triggering RTL!")
+                    self._publish_json(self.fault_pub, {"battery_percent": 14.0})
+                    decision = Decision(RETURN_TO_LAUNCH, "HIGH", "Low battery mid-sortie: returning to recharge")
 
             if decision.action == SPRAY_TARGET and decision.target_id:
                 now = time.monotonic()
