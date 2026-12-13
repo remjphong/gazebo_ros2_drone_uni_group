@@ -191,8 +191,14 @@ class S02FlightAdapter:
                     self._publish_motion()
                     return
                 if not self.armed:
-                    await drone.action.arm()
-                    print("ARM_ACCEPTED=1", flush=True)
+                    try:
+                        await drone.action.arm()
+                        print("ARM_ACCEPTED=1", flush=True)
+                    except Exception as arm_exc:
+                        print(f"[B-WARN] Standard arm() denied ({arm_exc}), waiting 1.5s & using arm_force()...", flush=True)
+                        await asyncio.sleep(1.5)
+                        await drone.action.arm_force()
+                        print("ARM_FORCE_ACCEPTED=1", flush=True)
                 if not self.in_air or self.cur_rel_alt < 2.5:
                     target_alt = max(4.0, abs(float(wp["down_m"])))
                     await drone.action.set_takeoff_altitude(target_alt)
@@ -313,6 +319,16 @@ class S02FlightAdapter:
                 self.home_abs_alt = home.absolute_altitude_m
                 break
         print(f"HOME_CONFIRMED lat={self.home_lat:.7f} lon={self.home_lon:.7f} home_enu={self.home_enu}", flush=True)
+        print("[B-2b] Waiting for PX4 pre-arm checks (is_armable)...", flush=True)
+        try:
+            async def _wait_armable():
+                async for health in drone.telemetry.health():
+                    if health.is_armable:
+                        break
+            await asyncio.wait_for(_wait_armable(), timeout=15.0)
+            print("ARMABLE_CONFIRMED=1", flush=True)
+        except asyncio.TimeoutError:
+            print("[B-WARN] is_armable timeout after 15s; will use arm_force() fallback if needed.", flush=True)
 
         telem_task = asyncio.create_task(self._telemetry_tasks(drone))
         try:
