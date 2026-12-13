@@ -52,7 +52,11 @@ PIDS+=($!)
 sleep 2
 
 # 4. Launch ROS 2 Integration Stack (Modules A, C, D + gz_bridge) + Ground Control HUD
-ros2 launch integration farm_integration.launch.py mission_id:="$MISSION_ID" nav_mode:="$MODE" >"$LOG_DIR/ros2_nodes.log" 2>&1 &
+CAM_TOPIC="/farm_5ha/reference/image"
+if [[ "$MODE" == "coverage" ]]; then
+    CAM_TOPIC="/world/farm_5ha_project/model/x500_lidar_cam_0/link/camera_link/sensor/camera/image"
+fi
+ros2 launch integration farm_integration.launch.py mission_id:="$MISSION_ID" nav_mode:="$MODE" camera_topic:="$CAM_TOPIC" >"$LOG_DIR/ros2_nodes.log" 2>&1 &
 PIDS+=($!)
 sleep 2
 

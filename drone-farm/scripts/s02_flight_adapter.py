@@ -189,14 +189,15 @@ class S02FlightAdapter:
                 if not self.armed:
                     await drone.action.arm()
                     print("ARM_ACCEPTED=1", flush=True)
-                if not self.in_air:
-                    await drone.action.set_takeoff_altitude(max(3.0, abs(float(wp["down_m"]))))
+                if not self.in_air or self.cur_rel_alt < 2.5:
+                    target_alt = max(4.0, abs(float(wp["down_m"])))
+                    await drone.action.set_takeoff_altitude(target_alt)
                     await drone.action.takeoff()
-                    for _ in range(40):
-                        if self.in_air and self.cur_rel_alt >= 2.2:
+                    for _ in range(120):
+                        if self.in_air and self.cur_rel_alt >= (target_alt - 0.6):
                             break
                         await asyncio.sleep(0.25)
-                    print("AIRBORNE_CONFIRMED=1", flush=True)
+                    print(f"AIRBORNE_CONFIRMED=1 alt={self.cur_rel_alt:.2f}m", flush=True)
 
                 lat, lon, abs_alt = ned_offset_to_gps(
                     self.home_lat, self.home_lon, self.home_abs_alt,
@@ -206,7 +207,7 @@ class S02FlightAdapter:
                 self.motion_state = "EXECUTING"
                 self._publish_motion()
                 try:
-                    await drone.action.set_current_speed(4.5)
+                    await drone.action.set_current_speed(8.5)
                 except Exception:
                     pass
                 await drone.action.goto_location(lat, lon, abs_alt, 0.0)
