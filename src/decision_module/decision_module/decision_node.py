@@ -1,4 +1,4 @@
-"""ROS 2 node for Decision Module A (S02 v1 + multi-sortie spray & verification pass)."""
+"""ROS 2 node for Decision Module A (S02 v1 + 4-zone multi-sortie spray, battery recharge & verification)."""
 
 import json
 import math
@@ -7,7 +7,14 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
 from .decision_engine import DecisionEngine
-from .decision_types import CONTINUE_TO_WAYPOINT, Decision, HOLD_POSITION, RETURN_TO_LAUNCH, SPRAY_TARGET
+from .decision_types import (
+    APPROACH_TARGET,
+    CONTINUE_TO_WAYPOINT,
+    Decision,
+    HOLD_POSITION,
+    RETURN_TO_LAUNCH,
+    SPRAY_TARGET,
+)
 
 
 class DecisionNode(Node):
@@ -17,9 +24,9 @@ class DecisionNode(Node):
         self.declare_parameter("battery_percent_per_meter", 0.05)
         self.declare_parameter("battery_reserve_percent", 10.0)
         self.declare_parameter("min_target_confidence", 0.70)
-        self.declare_parameter("spray_arrive_radius_m", 2.0)
-        self.declare_parameter("spray_altitude_m", 3.0)
-        self.declare_parameter("spray_duration_sec", 2.5)
+        self.declare_parameter("spray_arrive_radius_m", 2.5)
+        self.declare_parameter("spray_altitude_m", 4.5)
+        self.declare_parameter("spray_duration_sec", 2.0)
         self.declare_parameter("input_timeout_sec", 3.0)
         self.declare_parameter("decision_rate_hz", 2.0)
         self.declare_parameter("mission_id", "")
@@ -28,6 +35,7 @@ class DecisionNode(Node):
         timeout = float(self.get_parameter("input_timeout_sec").value)
         rate = float(self.get_parameter("decision_rate_hz").value)
         self.spray_duration = float(self.get_parameter("spray_duration_sec").value)
+        self.spray_alt = float(self.get_parameter("spray_altitude_m").value)
         self.verify_after_spray = bool(self.get_parameter("verify_after_spray").value)
         configured_mission = str(self.get_parameter("mission_id").value).strip()
 
@@ -38,7 +46,7 @@ class DecisionNode(Node):
             "battery_reserve_percent": float(self.get_parameter("battery_reserve_percent").value),
             "min_target_confidence": float(self.get_parameter("min_target_confidence").value),
             "spray_arrive_radius_m": float(self.get_parameter("spray_arrive_radius_m").value),
-            "spray_altitude_m": float(self.get_parameter("spray_altitude_m").value),
+            "spray_altitude_m": self.spray_alt,
         })
 
         self.data = {
@@ -59,7 +67,6 @@ class DecisionNode(Node):
         self.sprayed_records: list[tuple[str, list[float]]] = []
         self.verified_targets: set[str] = set()
         self.low_bat_injected = False
-        self.low_bat_approach_started_at: float | None = None
         self.recharging_rtl_active = False
 
         self.create_subscription(String, "/drone/status", lambda msg: self._receive("drone", msg), 10)
@@ -120,107 +127,133 @@ class DecisionNode(Node):
             motion = self.data["motion"] if self._is_fresh("motion") else {}
             raw_perc = self.data["perception"] if self._is_fresh("perception") else None
 
+            pose = drone.get("pose_world_enu") or [54.0, -165.0, 0.35]
+            home = drone.get("home_world_enu_m") or [54.0, -165.0, 0.35]
+
             perception = None
             target_xyz_map: dict[str, list[float]] = {}
+            remaining_targets: list[dict] = []
             if raw_perc is not None:
                 for t in raw_perc.get("targets") or []:
+                    tid = str(t.get("target_id", ""))
                     if isinstance(t.get("world_xyz_m"), list):
-                        target_xyz_map[str(t.get("target_id", ""))] = [float(v) for v in t["world_xyz_m"][:3]]
-                filtered = [
-                    t for t in (raw_perc.get("targets") or [])
-                    if str(t.get("target_id", "")) not in self.completed_targets
-                ]
-                perception = dict(raw_perc, targets=filtered)
+                        target_xyz_map[tid] = [float(v) for v in t["world_xyz_m"][:3]]
+                    if tid and tid not in self.completed_targets:
+                        remaining_targets.append(t)
+                perception = dict(raw_perc, targets=remaining_targets)
 
-            decision = self.engine.decide(drone, navigation, environment, motion, perception)
-
+            # Handle low-battery RTL latch until battery is recharged >= 95%
             if self.recharging_rtl_active:
-                if float(drone.get("battery_percent", 0.0)) >= 90.0:
+                if float(drone.get("battery_percent", 0.0)) >= 95.0:
                     self.recharging_rtl_active = False
-                    self.get_logger().info("Battery recharged to >=90% -> Resuming remaining diseased targets.")
+                    self.get_logger().info("Battery recharged to >=95% -> Resuming Sortie 2 for remaining targets!")
                 else:
-                    drone = dict(drone, battery_percent=14.0)
-                    decision = Decision(RETURN_TO_LAUNCH, "HIGH", "Low battery mid-sortie: returning to recharge")
+                    decision = Decision(RETURN_TO_LAUNCH, "HIGH", "Low battery (14%): returning to recharge")
+            else:
+                decision = self.engine.decide(drone, navigation, environment, motion, perception)
 
-            # Trigger low battery 3.5s after starting approach toward 2nd diseased crop
-            if (
-                self.verify_after_spray
-                and not self.low_bat_injected
-                and len(self.completed_targets) == 1
-                and decision.action == "APPROACH_TARGET"
-            ):
-                now_mono = time.monotonic()
-                if self.low_bat_approach_started_at is None:
-                    self.low_bat_approach_started_at = now_mono
-                elif (now_mono - self.low_bat_approach_started_at) >= 3.5:
-                    self.low_bat_injected = True
-                    self.recharging_rtl_active = True
-                    if self.data["drone"] is not None:
-                        self.data["drone"]["battery_percent"] = 14.0
-                    self.get_logger().warning("Simulated battery drop (14%) mid-route to 2nd target -> Triggering RTL!")
-                    self._publish_json(self.fault_pub, {"battery_percent": 14.0})
-                    decision = Decision(RETURN_TO_LAUNCH, "HIGH", "Low battery mid-sortie: returning to recharge")
-
-            if decision.action == SPRAY_TARGET and decision.target_id:
-                now = time.monotonic()
-                if self.active_spray_target != decision.target_id:
-                    self.active_spray_target = decision.target_id
-                    self.spray_started_at = now
-                elif self.spray_started_at is not None and (now - self.spray_started_at) >= self.spray_duration:
-                    tid = decision.target_id
-                    self.completed_targets.add(tid)
-                    if tid in target_xyz_map:
-                        self.sprayed_records.append((tid, target_xyz_map[tid]))
-                    self.get_logger().info(f"Completed simulated spray for {tid} (total sprayed={len(self.completed_targets)}).")
-                    self.active_spray_target = None
-                    self.spray_started_at = None
-                    filtered_after = [
-                        t for t in ((perception or {}).get("targets") or [])
-                        if str(t.get("target_id", "")) not in self.completed_targets
-                    ]
-                    decision = self.engine.decide(
-                        drone, navigation, environment, motion,
-                        dict(perception, targets=filtered_after) if perception is not None else None
-                    )
-
-            # Verification sweep over all sprayed coordinates before final RTL
-            if (
-                self.verify_after_spray
-                and decision.action == RETURN_TO_LAUNCH
-                and float(drone.get("battery_percent", 0.0)) > 35.0
-                and self.sprayed_records
-                and len(self.verified_targets) < len(self.sprayed_records)
-            ):
-                pose = drone.get("pose_world_enu") or [54.0, -165.0, 4.0]
-                home = drone.get("home_world_enu_m") or [54.0, -165.0, 0.35]
-                for tid, wxyz in self.sprayed_records:
-                    if tid in self.verified_targets:
-                        continue
-                    dist = math.hypot(float(pose[0]) - wxyz[0], float(pose[1]) - wxyz[1])
-                    if dist <= 2.5:
-                        self.verified_targets.add(tid)
-                        self.get_logger().info(f"VERIFICATION_PASS_OK: {tid} confirmed treated (err={dist:.2f}m).")
-                    else:
-                        wp_ned = {
-                            "north_m": round(wxyz[1] - float(home[1]), 3),
-                            "east_m": round(wxyz[0] - float(home[0]), 3),
-                            "down_m": -4.0,
-                        }
+                # Enforce true 2D proximity check before spraying (prevents stale SUCCEEDED trigger)
+                if decision.action in (APPROACH_TARGET, SPRAY_TARGET) and decision.target_id in target_xyz_map:
+                    wxyz = target_xyz_map[decision.target_id]
+                    dist_to_target = math.hypot(float(pose[0]) - wxyz[0], float(pose[1]) - wxyz[1])
+                    wp_ned = {
+                        "north_m": round(wxyz[1] - float(home[1]), 3),
+                        "east_m": round(wxyz[0] - float(home[0]), 3),
+                        "down_m": -round(self.spray_alt, 3),
+                    }
+                    if dist_to_target <= 3.0:
                         decision = Decision(
-                            CONTINUE_TO_WAYPOINT,
-                            "NORMAL",
-                            f"Verifying treated zone: {tid}",
+                            SPRAY_TARGET,
+                            "HIGH",
+                            f"Arrived at {decision.target_id} (err={dist_to_target:.2f}m) -> Spraying",
                             target_waypoint=wp_ned,
-                            target_id=tid,
+                            target_id=decision.target_id,
+                            spray_active=True,
                         )
-                        break
+                    else:
+                        decision = Decision(
+                            APPROACH_TARGET,
+                            "HIGH",
+                            f"Approaching {decision.target_id} (dist={dist_to_target:.1f}m)",
+                            target_waypoint=wp_ned,
+                            target_id=decision.target_id,
+                            spray_active=False,
+                        )
 
-                if len(self.verified_targets) == len(self.sprayed_records):
-                    decision = Decision(
-                        RETURN_TO_LAUNCH,
-                        "NORMAL",
-                        "All diseased zones sprayed & verified -> Returning home",
-                    )
+                # Trigger low battery after spraying 2 zones while en route to 3rd zone
+                if (
+                    self.verify_after_spray
+                    and not self.low_bat_injected
+                    and len(self.completed_targets) >= 2
+                    and decision.action == APPROACH_TARGET
+                    and decision.target_id in target_xyz_map
+                ):
+                    wxyz3 = target_xyz_map[decision.target_id]
+                    dist3 = math.hypot(float(pose[0]) - wxyz3[0], float(pose[1]) - wxyz3[1])
+                    last_sprayed_xyz = self.sprayed_records[-1][1]
+                    moved_away = math.hypot(float(pose[0]) - last_sprayed_xyz[0], float(pose[1]) - last_sprayed_xyz[1])
+                    if moved_away >= 12.0 and dist3 > 10.0:
+                        self.low_bat_injected = True
+                        self.recharging_rtl_active = True
+                        if self.data["drone"] is not None:
+                            self.data["drone"]["battery_percent"] = 14.0
+                        self.get_logger().warning("Battery dropped to 14% after 2 zones -> Returning home to recharge!")
+                        self._publish_json(self.fault_pub, {"battery_percent": 14.0})
+                        decision = Decision(RETURN_TO_LAUNCH, "HIGH", "Low battery (14%): returning to recharge")
+
+                # Track spray completion
+                if decision.action == SPRAY_TARGET and decision.target_id:
+                    now = time.monotonic()
+                    if self.active_spray_target != decision.target_id:
+                        self.active_spray_target = decision.target_id
+                        self.spray_started_at = now
+                    elif self.spray_started_at is not None and (now - self.spray_started_at) >= self.spray_duration:
+                        tid = decision.target_id
+                        self.completed_targets.add(tid)
+                        if tid in target_xyz_map:
+                            self.sprayed_records.append((tid, target_xyz_map[tid]))
+                        self.get_logger().info(f"Completed spray for {tid} ({len(self.completed_targets)} zones sprayed).")
+                        self.active_spray_target = None
+                        self.spray_started_at = None
+
+                # Verification sweep over all sprayed zones before final RTL
+                if (
+                    self.verify_after_spray
+                    and not remaining_targets
+                    and float(drone.get("battery_percent", 0.0)) >= 35.0
+                    and self.sprayed_records
+                    and len(self.verified_targets) < len(self.sprayed_records)
+                ):
+                    for tid, wxyz in self.sprayed_records:
+                        if tid in self.verified_targets:
+                            continue
+                        dist_v = math.hypot(float(pose[0]) - wxyz[0], float(pose[1]) - wxyz[1])
+                        if dist_v <= 3.5:
+                            self.verified_targets.add(tid)
+                            self.get_logger().info(
+                                f"VERIFICATION_PASS_OK: {tid} verified ({len(self.verified_targets)}/{len(self.sprayed_records)})."
+                            )
+                        else:
+                            wp_ned = {
+                                "north_m": round(wxyz[1] - float(home[1]), 3),
+                                "east_m": round(wxyz[0] - float(home[0]), 3),
+                                "down_m": -round(self.spray_alt, 3),
+                            }
+                            decision = Decision(
+                                CONTINUE_TO_WAYPOINT,
+                                "NORMAL",
+                                f"Verifying treated zone: {tid} ({len(self.verified_targets)+1}/{len(self.sprayed_records)})",
+                                target_waypoint=wp_ned,
+                                target_id=tid,
+                            )
+                            break
+
+                    if len(self.verified_targets) == len(self.sprayed_records):
+                        decision = Decision(
+                            RETURN_TO_LAUNCH,
+                            "NORMAL",
+                            "All 4 diseased zones sprayed & verified -> Returning home",
+                        )
 
         signature = (
             decision.action,

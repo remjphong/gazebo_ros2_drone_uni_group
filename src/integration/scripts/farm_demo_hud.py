@@ -37,7 +37,8 @@ class FarmDemoHud(Node):
         self.nav = {}
         self.perc = {}
         self.cmd = {}
-        self.trail = deque(maxlen=500)
+        self.trail = deque(maxlen=1200)
+        self.sprayed_pts = []
         self.has_drone_cam = False
         self.tick_count = 0
 
@@ -111,6 +112,10 @@ class FarmDemoHud(Node):
             setattr(self, slot, data)
             if slot == "drone" and isinstance(data.get("pose_world_enu"), list):
                 self.trail.append(tuple(data["pose_world_enu"][:2]))
+            if slot == "cmd" and data.get("spray_active") and isinstance(self.drone.get("pose_world_enu"), list):
+                pt = tuple(self.drone["pose_world_enu"][:2])
+                if not self.sprayed_pts or (abs(self.sprayed_pts[-1][0] - pt[0]) > 4.0 or abs(self.sprayed_pts[-1][1] - pt[1]) > 4.0):
+                    self.sprayed_pts.append(pt)
         except Exception:
             pass
 
@@ -184,6 +189,10 @@ class FarmDemoHud(Node):
         home = self.drone.get("home_world_enu_m", [54.0, -165.0, 0.35])
         hx, hy = self._w2px(home[0], home[1])
         cv2.drawMarker(map_pane, (hx, hy), (255, 255, 255), cv2.MARKER_CROSS, 12, 2)
+
+        for sx, sy in self.sprayed_pts:
+            spx, spy = self._w2px(sx, sy)
+            cv2.circle(map_pane, (spx, spy), 12, (60, 240, 120), 2)
 
         dx, dy = self._w2px(pose[0], pose[1])
         cv2.circle(map_pane, (dx, dy), 7, (255, 255, 0), -1)

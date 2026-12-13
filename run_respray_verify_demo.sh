@@ -57,4 +57,4 @@ PIDS+=($!)
 
 echo "[2/4] Bắt đầu điều phối bay nhiều lượt (--multi-sortie)..."
 "$HOME/drone-farm/.venv/bin/python" -u "$HOME/drone-test-all/drone-farm/scripts/s02_flight_adapter.py" \
-    --pad east --mission-id "respray-verify-01" --multi-sortie --max-seconds 420 2>&1 | tee "$LOG_DIR/flight_adapter.log"
+    --pad east --mission-id "respray-verify-01" --multi-sortie --max-seconds 600 2>&1 | tee "$LOG_DIR/flight_adapter.log"

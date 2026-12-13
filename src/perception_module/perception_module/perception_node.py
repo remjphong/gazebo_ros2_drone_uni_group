@@ -103,14 +103,30 @@ class PerceptionNode(Node):
                     "source": f"gazebo:{self.camera_topic}",
                 })
                 if self.multi_target_demo:
-                    targets.append({
-                        "target_id": "crop_severe_r04_c18",
-                        "confidence": 0.91,
-                        "relative_xyz_m": [26.0, 55.0, -9.0],
-                        "world_xyz_m": [80.0, -110.0, 0.0],
-                        "pixel_ratio": round(ratio, 5),
-                        "source": f"gazebo:{self.camera_topic}",
-                    })
+                    quadrants = [
+                        ("NE", lambda x, y: x > 0 and y >= 0, (45.0, 35.0)),
+                        ("NW", lambda x, y: x <= 0 and y >= 0, (-45.0, 85.0)),
+                        ("SW", lambda x, y: x <= 0 and y < 0, (-55.0, -65.0)),
+                    ]
+                    for q_name, pred, fallback_xy in quadrants:
+                        severe_q = [
+                            c for c in self.gt_crops
+                            if c["class"] == "severe" and pred(c["x"], c["y"]) and c["id"] != matched["target_id"]
+                        ]
+                        if severe_q:
+                            severe_q.sort(key=lambda c: (c["x"] - fallback_xy[0])**2 + (c["y"] - fallback_xy[1])**2)
+                            chosen = severe_q[0]
+                            tid, wx, wy = chosen["id"], chosen["x"], chosen["y"]
+                        else:
+                            tid, wx, wy = f"crop_severe_{q_name.lower()}", fallback_xy[0], fallback_xy[1]
+                        targets.append({
+                            "target_id": tid,
+                            "confidence": 0.92,
+                            "relative_xyz_m": [round(wx - 54.0, 2), round(wy - (-165.0), 2), -9.0],
+                            "world_xyz_m": [wx, wy, 0.0],
+                            "pixel_ratio": round(ratio, 5),
+                            "source": f"gazebo:{self.camera_topic}",
+                        })
 
         if self.save_evidence and detected and not self.saved_once:
             self.saved_once = True
