@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "mission_id": "approach-01",
+  "stamp_ns": 1000000000,
+  "frame_id": "farm_world_enu",
+  "targets": [
+    {
+      "target_id": "crop_severe_r03_c16",
+      "confidence": 0.95,
+      "relative_xyz_m": [
+        0.0,
+        0.0,
+        -9.0
+      ],
+      "world_xyz_m": [
+        65.0,
+        -90.0,
+        0.0
+      ],
+      "image_ref": "sample_valid_source.png",
+      "simulation_source": "farm_5ha_project:/farm_5ha/reference/image"
+    }
+  ]
+}

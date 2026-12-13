@@ -1,0 +1,1 @@
+{"schema_version": 1, "mission_id": "coverage-01", "stamp_ns": 1000000000, "decision_id": 42, "action": "CONTINUE_TO_WAYPOINT", "priority": "NORMAL", "reason": "Navigation is valid. Continue to waypoint.", "target_waypoint": {"north_m": 0.0, "east_m": 6.0, "down_m": -5.0}, "request_replan": false}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "mission_id": "coverage-01",
+  "stamp_ns": 1000000000,
+  "route_id": "coverage-5ha-roi",
+  "status": "OK",
+  "gps_valid": true,
+  "path_valid": true,
+  "replan_required": false,
+  "waypoint_reached": false,
+  "waypoints_world_enu_m": [
+    [
+      -96.0,
+      -115.0,
+      5.35
+    ],
+    [
+      -90.0,
+      -108.0,
+      5.35
+    ],
+    [
+      -90.0,
+      -88.0,
+      5.35
+    ],
+    [
+      -80.0,
+      -88.0,
+      5.35
+    ],
+    [
+      -80.0,
+      -108.0,
+      5.35
+    ],
+    [
+      -70.0,
+      -108.0,
+      5.35
+    ],
+    [
+      -70.0,
+      -88.0,
+      5.35
+    ]
+  ],
+  "next_waypoint": {
+    "north_m": 36.0,
+    "east_m": 23.0,
+    "down_m": -5.0
+  },
+  "outbound_distance_m": 131.94,
+  "return_distance_m": 79.812,
+  "coordinate_convention": "ENU world_xyz_m -> NED offset relative to home_world_enu_m"
+}

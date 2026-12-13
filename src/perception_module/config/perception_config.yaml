@@ -1,0 +1,15 @@
+perception_node:
+  ros__parameters:
+    camera_topic: "/farm_5ha/reference/image"
+    mission_id: "approach-01"
+    frame_id: "farm_world_enu"
+    ground_truth_csv: "/home/phong/drone-test-all/simulation/farm_5ha_project/config/crop_ground_truth.csv"
+    evidence_dir: "/home/phong/drone-test-all/evidence/khanh"
+    save_evidence: true
+    hsv_yellow_lower: [15, 100, 100]
+    hsv_yellow_upper: [35, 255, 255]
+    hsv_red_lower: [0, 100, 100]
+    hsv_red_upper: [15, 255, 255]
+    min_ratio_threshold: 0.005
+    valid_ratio_for_high_conf: 0.025
+    default_camera_world_xyz: [65.0, -90.0, 9.0]

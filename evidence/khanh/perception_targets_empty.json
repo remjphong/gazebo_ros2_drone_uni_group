@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "mission_id": "no-target-01",
+  "stamp_ns": 1000000000,
+  "frame_id": "farm_world_enu",
+  "targets": []
+}

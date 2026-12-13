@@ -1,0 +1,13 @@
+[B-1] Connecting PX4 SITL via MAVSDK...
+[B-2] PX4 Connected. Waiting for home GPS...
+HOME_CONFIRMED lat=37.4106863 lon=-121.9982688 home_enu=[54, -165, 0.35]
+[B-EXEC] decision_id=1 action=APPROACH_TARGET wp=(75.0, 11.0, -3.0) target=crop_severe_r03_c16
+ARM_ACCEPTED=1
+AIRBORNE_CONFIRMED=1
+[B-EXEC] decision_id=138 action=SPRAY_TARGET wp=(75.0, 11.0, -3.0) target=crop_severe_r03_c16
+SPRAY_SIMULATED=1 count=1 target_id=crop_severe_r03_c16
+[B-EXEC] decision_id=143 action=CONTINUE_TO_WAYPOINT wp=(75.0, 11.0, -3.0) target=None
+[B-EXEC] decision_id=144 action=RETURN_TO_LAUNCH wp=None target=None
+RTL_DISPATCHED=1 decision_id=144
+LANDING_CONFIRMED=1 DISARM_CONFIRMED=1 HOME_ERROR_M=0.048
+S02_FLIGHT_ADAPTER=PASS

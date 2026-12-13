@@ -1,0 +1,4 @@
+topic=/farm_5ha/reference/image
+pixel_ratio=0.81211
+confidence=0.950
+targets=[{"target_id": "crop_severe_r03_c16", "confidence": 0.95, "relative_xyz_m": [0.0, 0.0, -9.0], "world_xyz_m": [65.0, -90.0, 0.0], "pixel_ratio": 0.81211, "source": "gazebo:/farm_5ha/reference/image"}]

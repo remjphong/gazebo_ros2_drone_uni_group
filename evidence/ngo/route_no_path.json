@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "mission_id": "no-path-01",
+  "stamp_ns": 1000000000,
+  "route_id": "no-path-blocked-lane",
+  "status": "NO_PATH",
+  "gps_valid": true,
+  "path_valid": false,
+  "replan_required": true,
+  "waypoint_reached": false,
+  "waypoints_world_enu_m": [],
+  "next_waypoint": null,
+  "outbound_distance_m": null,
+  "return_distance_m": null,
+  "coordinate_convention": "ENU world_xyz_m -> NED offset relative to home_world_enu_m"
+}

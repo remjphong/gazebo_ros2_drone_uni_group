@@ -1,0 +1,33 @@
+{
+  "world": "farm_5ha_project",
+  "coordinate_convention": "ENU [x_east, y_north, z_up] -> NED offset relative to home",
+  "cases": [
+    {
+      "case": "coverage",
+      "planning_time_ms": 11.523,
+      "waypoint_count": 7,
+      "outbound_distance_m": 131.94,
+      "return_distance_m": 79.812
+    },
+    {
+      "case": "approach",
+      "target_id": "crop_severe_r03_c16",
+      "planning_time_ms": 0.223,
+      "waypoint_count": 1,
+      "outbound_distance_m": 75.802,
+      "return_distance_m": 75.802
+    },
+    {
+      "case": "no_path",
+      "planning_time_ms": 1.893,
+      "obstacle": "integration_blocked_lane_wall",
+      "restricted_roi_xy": [
+        90,
+        106,
+        -153,
+        -145
+      ],
+      "result": "NO_PATH_CONFIRMED"
+    }
+  ]
+}

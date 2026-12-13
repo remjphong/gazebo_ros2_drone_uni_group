@@ -1,0 +1,1 @@
+{"schema_version": 1, "mission_id": "coverage-01", "stamp_ns": 1000000000, "connected": true, "position_valid": true, "failsafe_active": false, "battery_percent": 87.5, "home_world_enu_m": [54.0, -165.0, 0.35], "pose_world_enu": [60.0, -165.0, 3.0]}

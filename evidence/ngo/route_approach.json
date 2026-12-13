@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "mission_id": "approach-01",
+  "stamp_ns": 1000000000,
+  "route_id": "approach-crop_severe_r03_c16",
+  "target_id": "crop_severe_r03_c16",
+  "target_world_xyz_m": [
+    65.0,
+    -90.0,
+    0.0
+  ],
+  "status": "OK",
+  "gps_valid": true,
+  "path_valid": true,
+  "replan_required": false,
+  "waypoint_reached": false,
+  "waypoints_world_enu_m": [
+    [
+      65.0,
+      -90.0,
+      3.35
+    ]
+  ],
+  "next_waypoint": {
+    "north_m": 75.0,
+    "east_m": 11.0,
+    "down_m": -3.0
+  },
+  "outbound_distance_m": 75.802,
+  "return_distance_m": 75.802,
+  "coordinate_convention": "ENU world_xyz_m -> NED offset relative to home_world_enu_m"
+}

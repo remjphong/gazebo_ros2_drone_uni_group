@@ -1,0 +1,14 @@
+[INFO] [launch]: All log files can be found below /home/phong/.ros/log/2026-12-13-18-36-22-765641-phong-ASUS-11494
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [parameter_bridge-1]: process started with pid [11551]
+[INFO] [decision_node-2]: process started with pid [11552]
+[INFO] [navigation_node-3]: process started with pid [11553]
+[INFO] [perception_node-4]: process started with pid [11554]
+[parameter_bridge-1] [INFO] [1797161782.901984850] [farm_gz_bridge]: Creating GZ->ROS Bridge: [/farm_5ha/reference/image (gz.msgs.Image) -> /farm_5ha/reference/image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-1] [INFO] [1797161782.905875653] [farm_gz_bridge]: Creating GZ->ROS Bridge: [/world/farm_5ha_project/model/x500_lidar_cam_0/link/camera_link/sensor/camera/image (gz.msgs.Image) -> /world/farm_5ha_project/model/x500_lidar_cam_0/link/camera_link/sensor/camera/image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-1] [INFO] [1797161782.907011160] [farm_gz_bridge]: Creating GZ->ROS Bridge: [/world/farm_5ha_project/model/x500_lidar_cam_0/link/link/sensor/lidar_2d_v2/scan (gz.msgs.LaserScan) -> /world/farm_5ha_project/model/x500_lidar_cam_0/link/link/sensor/lidar_2d_v2/scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[decision_node-2] [INFO] [1797161783.297997137] [decision_node]: Decision Module A started (mission_id=approach-01).
+[navigation_node-3] [INFO] [1797161783.343768002] [navigation_node]: NavigationNode (Module C) started mode='approach', mission_id='approach-01', waypoints=1
+[perception_node-4] [INFO] [1797161783.576769803] [perception_node]: PerceptionNode (Module D) started on '/farm_5ha/reference/image' with 134 GT diseased crops.
+[navigation_node-3] [INFO] [1797161872.214174114] [navigation_node]: Waypoint 1/1 reached (err=1.17m).
+[decision_node-2] [INFO] [1797161872.293817661] [decision_node]: Completed simulated spray for crop_severe_r03_c16.
