@@ -1,0 +1,11 @@
+[B-1] Connecting PX4 SITL via MAVSDK...
+[B-2] PX4 Connected. Waiting for home GPS...
+HOME_CONFIRMED lat=37.4118125 lon=-121.9982458 home_enu=[56, -40, 0.35]
+[B-2b] Waiting for PX4 EKF2 & pre-arm checks (is_armable)...
+ARMABLE_CONFIRMED=1 (after 0s)
+[B-EXEC] decision_id=1 action=HOLD_POSITION wp=None target=None
+HOLD_CONFIRMED=1 decision_id=1
+[B-EXEC] decision_id=2 action=CONTINUE_TO_WAYPOINT wp=(5.0, -31.0, -3.0) target=None
+ARM_ACCEPTED=1
+AIRBORNE_CONFIRMED=1 alt=2.63m
+[B-EXEC] decision_id=16 action=CONTINUE_TO_WAYPOINT wp=(-0.83, -19.0, -5.0) target=None

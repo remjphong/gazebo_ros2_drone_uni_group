@@ -1,0 +1,13 @@
+navigation_node:
+  ros__parameters:
+    scenarios_json: "/home/phong/drone-sim/simulation/farm_5ha_project/config/scenarios.json"
+    collision_csv: "/home/phong/drone-sim/simulation/farm_5ha_project/config/collision_geometry.csv"
+    perception_fixture_json: ""
+    default_mode: "coverage"
+    mission_id: "coverage-01"
+    cruise_altitude_agl_m: 5.0
+    spray_altitude_agl_m: 3.0
+    waypoint_reach_radius_m: 1.2
+    safety_margin_m: 1.4
+    grid_resolution_m: 1.0
+    publish_rate_hz: 2.0

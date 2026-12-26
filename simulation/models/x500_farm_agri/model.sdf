@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sdf version="1.9">
+  <model name="x500_farm_agri">
+    <self_collide>false</self_collide>
+
+    <!-- Khung nen Holybro X500 V2 + 4x motor + canh + Pixhawk 6C -->
+    <include merge="true">
+      <uri>x500</uri>
+    </include>
+
+    <!-- Slamtec RPLIDAR S2 (360 deg, 0.19 kg) dat dong tam tren dinh -->
+    <link name="link">
+      <pose relative_to="base_link">0 0 0.26 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0.03 0 0 0</pose>
+        <mass>0.19</mass>
+        <inertia>
+          <ixx>0.00018</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.00018</iyy><iyz>0</iyz><izz>0.00015</izz>
+        </inertia>
+      </inertial>
+      <collision name="lidar_turret_collision">
+        <pose>0 0 0.028 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.040</radius>
+            <length>0.055</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>model://lidar_2d_v2/meshes/lidar_2d_v2.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <sensor name="lidar_2d_v2" type="gpu_lidar">
+        <gz_frame_id>link</gz_frame_id>
+        <pose>0 0 0.055 0 0 0</pose>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>720</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.141593</min_angle>
+              <max_angle>3.141593</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.15</min>
+            <max>30.0</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.005</stddev>
+          </noise>
+        </ray>
+        <always_on>1</always_on>
+        <update_rate>20</update_rate>
+        <visualize>false</visualize>
+      </sensor>
+    </link>
+    <joint name="LidarJoint" type="fixed">
+      <parent>base_link</parent>
+      <child>link</child>
+    </joint>
+
+    <!-- Cum thiet bi gan tren khung & he thong phun 1.0L duoi bung
+         CoG (-0.018, 0, -0.045) can bang bu cho D435i (+0.095, 0.072kg) va RPLIDAR (+0.29, 0.19kg)
+         -> tong CoG payload nam sat tam luc nang (x=+0.001m, y=0.0m, z=+0.061m). -->
+    <link name="agri_payload_link">
+      <pose relative_to="base_link">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.018 0 -0.045 0 0 0</pose>
+        <mass>0.35</mass>
+        <inertia>
+          <ixx>0.0028</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.0022</iyy><iyz>0</iyz><izz>0.0034</izz>
+        </inertia>
+      </inertial>
+
+      <!-- Collision binh phun 1L duoi bung (cach xa canh quat va cao hon chan dap -0.24m) -->
+      <collision name="hdpe_tank_1l_collision">
+        <pose>0 0 -0.070 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.052</radius><length>0.145</length></cylinder></geometry>
+      </collision>
+
+      <!-- Pin LiPo 4S 6000mAh (dat tren/sau khung) -->
+      <visual name="lipo_4s_6000mah">
+        <pose>-0.03 0 0.085 0 0 0</pose>
+        <geometry><box><size>0.138 0.045 0.042</size></box></geometry>
+        <material>
+          <ambient>0.08 0.14 0.35 1</ambient>
+          <diffuse>0.10 0.20 0.55 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Module nguon PM02 V3 -->
+      <visual name="pm02_v3">
+        <pose>-0.095 0 0.045 0 0 0</pose>
+        <geometry><box><size>0.038 0.032 0.012</size></box></geometry>
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.15 0.15 0.15 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Jetson Orin Nano 8GB + tan nhiet nhom den (tang giua) -->
+      <visual name="jetson_orin_nano">
+        <pose>0.025 0 0.022 0 0 0</pose>
+        <geometry><box><size>0.100 0.080 0.028</size></box></geometry>
+        <material>
+          <ambient>0.12 0.12 0.12 1</ambient>
+          <diffuse>0.18 0.18 0.18 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- ESP32-S3-DevKitC-1 + Opto-MOSFET -->
+      <visual name="esp32_s3_controller">
+        <pose>0.065 -0.045 0.012 0 0 0</pose>
+        <geometry><box><size>0.055 0.028 0.010</size></box></geometry>
+        <material>
+          <ambient>0.05 0.35 0.20 1</ambient>
+          <diffuse>0.08 0.48 0.25 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Tru & dia GPS Holybro M9N -->
+      <visual name="gnss_mast">
+        <pose>-0.075 0.055 0.145 0 0 0</pose>
+        <geometry><cylinder><radius>0.004</radius><length>0.13</length></cylinder></geometry>
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.15 0.15 0.15 1</diffuse>
+        </material>
+      </visual>
+      <visual name="holybro_m9n_puck">
+        <pose>-0.075 0.055 0.215 0 0 0</pose>
+        <geometry><cylinder><radius>0.028</radius><length>0.014</length></cylinder></geometry>
+        <material>
+          <ambient>0.2 0.2 0.22 1</ambient>
+          <diffuse>0.28 0.28 0.30 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Binh phun 1.0L HDPE treo duoi bung -->
+      <visual name="hdpe_tank_1l">
+        <pose>0 0 -0.070 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.052</radius><length>0.145</length></cylinder></geometry>
+        <material>
+          <ambient>0.85 0.88 0.90 0.95</ambient>
+          <diffuse>0.92 0.94 0.96 0.95</diffuse>
+        </material>
+      </visual>
+
+      <!-- Bom mini 12V -->
+      <visual name="pump_12v">
+        <pose>-0.085 0 -0.075 0 0 0</pose>
+        <geometry><cylinder><radius>0.018</radius><length>0.055</length></cylinder></geometry>
+        <material>
+          <ambient>0.1 0.1 0.1 1</ambient>
+          <diffuse>0.18 0.18 0.18 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Thanh ngang & 2 voi phun TeeJet XR8001VS (dau vang) -->
+      <visual name="spray_boom">
+        <pose>0 0 -0.132 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.005</radius><length>0.36</length></cylinder></geometry>
+        <material>
+          <ambient>0.15 0.15 0.15 1</ambient>
+          <diffuse>0.25 0.25 0.25 1</diffuse>
+        </material>
+      </visual>
+      <visual name="nozzle_left">
+        <pose>0 0.165 -0.145 0 0 0</pose>
+        <geometry><cylinder><radius>0.008</radius><length>0.022</length></cylinder></geometry>
+        <material>
+          <ambient>0.9 0.75 0.05 1</ambient>
+          <diffuse>1.0 0.85 0.05 1</diffuse>
+        </material>
+      </visual>
+      <visual name="nozzle_right">
+        <pose>0 -0.165 -0.145 0 0 0</pose>
+        <geometry><cylinder><radius>0.008</radius><length>0.022</length></cylinder></geometry>
+        <material>
+          <ambient>0.9 0.75 0.05 1</ambient>
+          <diffuse>1.0 0.85 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="AgriPayloadJoint" type="fixed">
+      <parent>base_link</parent>
+      <child>agri_payload_link</child>
+    </joint>
+
+    <!-- Intel RealSense D435i RGB-D huong thang xuong dat (Nadir: pitch = +1.5708 rad) -->
+    <link name="d435i_link">
+      <pose relative_to="base_link">0.095 0 -0.025 0 1.570796 0</pose>
+      <inertial>
+        <mass>0.072</mass>
+        <inertia>
+          <ixx>0.00005</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.00005</iyy><iyz>0</iyz><izz>0.00005</izz>
+        </inertia>
+      </inertial>
+      <visual name="d435i_body">
+        <geometry><box><size>0.025 0.090 0.025</size></box></geometry>
+        <material>
+          <ambient>0.72 0.75 0.78 1</ambient>
+          <diffuse>0.82 0.85 0.88 1</diffuse>
+        </material>
+      </visual>
+      <visual name="d435i_glass">
+        <pose>0.013 0 0 0 0 0</pose>
+        <geometry><box><size>0.002 0.082 0.019</size></box></geometry>
+        <material>
+          <ambient>0.05 0.05 0.06 1</ambient>
+          <diffuse>0.08 0.08 0.10 1</diffuse>
+        </material>
+      </visual>
+      <sensor name="d435i" type="rgbd_camera">
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <visualize>true</visualize>
+        <topic>/x500_farm_agri/d435i</topic>
+        <camera>
+          <horizontal_fov>1.21</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.2</near>
+            <far>30.0</far>
+          </clip>
+          <depth_camera>
+            <clip>
+              <near>0.2</near>
+              <far>25.0</far>
+            </clip>
+          </depth_camera>
+        </camera>
+      </sensor>
+    </link>
+    <joint name="D435iJoint" type="fixed">
+      <parent>base_link</parent>
+      <child>d435i_link</child>
+    </joint>
+  </model>
+</sdf>

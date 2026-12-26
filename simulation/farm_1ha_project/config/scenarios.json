@@ -1,0 +1,142 @@
+{
+  "frame": "Gazebo world ENU metres, 1ha parcel centered at origin",
+  "farm_bounds_xy": [
+    -50,
+    50,
+    -50,
+    50
+  ],
+  "homes": {
+    "main_pad": [
+      0,
+      -56,
+      0.35
+    ],
+    "east_pad": [
+      56,
+      -40,
+      0.35
+    ]
+  },
+  "coverage": {
+    "home": "main_pad",
+    "roi_xy": [
+      -40,
+      40,
+      -40,
+      40
+    ],
+    "example_world_waypoints": [
+      [
+        -35,
+        -35,
+        5
+      ],
+      [
+        -35,
+        35,
+        5
+      ],
+      [
+        -15,
+        35,
+        5
+      ],
+      [
+        -15,
+        -35,
+        5
+      ],
+      [
+        5,
+        -35,
+        5
+      ],
+      [
+        5,
+        35,
+        5
+      ],
+      [
+        25,
+        35,
+        5
+      ],
+      [
+        25,
+        -35,
+        5
+      ]
+    ]
+  },
+  "approach": {
+    "home": "east_pad",
+    "target_id": "crop_severe_r01_c07",
+    "target_world_xyz": [
+      25,
+      -35,
+      0
+    ],
+    "observation_world_xyz": [
+      25,
+      -35,
+      5
+    ]
+  },
+  "detour": {
+    "home": "east_pad",
+    "start_world_xyz": [
+      52,
+      -37,
+      5
+    ],
+    "goal_world_xyz": [
+      25,
+      -35,
+      5
+    ],
+    "reference_world_waypoints": [
+      [
+        52,
+        -37,
+        5
+      ],
+      [
+        40,
+        -30,
+        5
+      ],
+      [
+        25,
+        -35,
+        5
+      ]
+    ],
+    "obstacle": "unmapped_tree_se"
+  },
+  "no_path": {
+    "restricted_roi_xy": [
+      -48,
+      -40,
+      -48,
+      -42
+    ],
+    "obstacle": "farm_warehouse",
+    "start_world_xyz": [
+      -47,
+      -45,
+      5
+    ],
+    "goal_world_xyz": [
+      -41,
+      -45,
+      5
+    ],
+    "expected": "no route in the bounded workspace"
+  },
+  "reference_topics": {
+    "lidar": "/world/farm_1ha_project/model/x500_farm_agri_0/link/link/sensor/lidar_2d_v2/scan",
+    "rgb": "/x500_farm_agri/d435i/image",
+    "depth": "/x500_farm_agri/d435i/depth_image"
+  }
+}

@@ -1,0 +1,13 @@
+# Moi truong ao & build cuc bo (giu lai tren may de chay, khong push len GitHub)
+.venv/
+build/
+install/
+log/
+/PX4-Autopilot
+
+# File tam & cache
+__pycache__/
+*.py[cod]
+*.bak
+*.swp
+.DS_Store

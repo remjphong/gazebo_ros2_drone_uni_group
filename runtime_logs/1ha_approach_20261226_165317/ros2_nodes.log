@@ -1,0 +1,118 @@
+[INFO] [launch]: All log files can be found below /home/phong/.ros/log/2026-12-26-16-53-34-584578-phong-ASUS-23924
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [parameter_bridge-1]: process started with pid [23939]
+[INFO] [decision_node-2]: process started with pid [23940]
+[INFO] [navigation_node-3]: process started with pid [23941]
+[INFO] [perception_node-4]: process started with pid [23942]
+[parameter_bridge-1] [INFO] [1798278814.691002990] [farm_1ha_gz_bridge]: Creating GZ->ROS Bridge: [/x500_farm_agri/d435i/image (gz.msgs.Image) -> /x500_farm_agri/d435i/image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-1] [INFO] [1798278814.693196027] [farm_1ha_gz_bridge]: Creating GZ->ROS Bridge: [/x500_farm_agri/d435i/depth_image (gz.msgs.Image) -> /x500_farm_agri/d435i/depth_image (sensor_msgs/msg/Image)] (Lazy 0)
+[parameter_bridge-1] [INFO] [1798278814.693659945] [farm_1ha_gz_bridge]: Creating GZ->ROS Bridge: [/x500_farm_agri/d435i/camera_info (gz.msgs.CameraInfo) -> /x500_farm_agri/d435i/camera_info (sensor_msgs/msg/CameraInfo)] (Lazy 0)
+[parameter_bridge-1] [INFO] [1798278814.694186869] [farm_1ha_gz_bridge]: Creating GZ->ROS Bridge: [/world/farm_1ha_project/model/x500_farm_agri_0/link/link/sensor/lidar_2d_v2/scan (gz.msgs.LaserScan) -> /world/farm_1ha_project/model/x500_farm_agri_0/link/link/sensor/lidar_2d_v2/scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[decision_node-2] [INFO] [1798278815.098522002] [decision_node]: Decision Module A started (mission_id=approach-1ha-01).
+[navigation_node-3] [INFO] [1798278815.113981984] [navigation_node]: NavigationNode (Module C + LiDAR /scan) started mode='approach', mission_id='approach-1ha-01', waypoints=1
+[perception_node-4] [INFO] [1798278815.292161287] [perception_node]: PerceptionNode (Module D) started on '/x500_farm_agri/d435i/image'.
+[navigation_node-3] Traceback (most recent call last):
+[navigation_node-3]   File "/home/phong/drone-sim/install/navigation_module/lib/navigation_module/navigation_node", line 33, in <module>
+[navigation_node-3]     sys.exit(load_entry_point('navigation-module==0.1.0', 'console_scripts', 'navigation_node')())
+[navigation_node-3]              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[navigation_node-3]   File "/home/phong/drone-sim/install/navigation_module/lib/python3.14/site-packages/navigation_module/navigation_node.py", line 365, in main
+[navigation_node-3]     rclpy.spin(node)
+[navigation_node-3]     ~~~~~~~~~~^^^^^^
+[navigation_node-3]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/__init__.py", line 324, in spin
+[navigation_node-3]     executor.spin_once()
+[navigation_node-3]     ~~~~~~~~~~~~~~~~~~^^
+[navigation_node-3]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 1020, in spin_once
+[navigation_node-3]     self._spin_once_impl(timeout_sec)
+[navigation_node-3]     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+[navigation_node-3]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 1012, in _spin_once_impl
+[navigation_node-3]     raise exception
+[navigation_node-3]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/task.py", line 343, in _execute_coroutine_step
+[navigation_node-3]     result = coro.send(None)
+[navigation_node-3]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 670, in handler
+[navigation_node-3]     await call_coroutine()
+[navigation_node-3]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 551, in _execute
+[navigation_node-3]     await await_or_execute(sub.callback, *msg_tuple)
+[navigation_node-3]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 139, in await_or_execute
+[navigation_node-3]     return callback(*args)
+[navigation_node-3]   File "/home/phong/drone-sim/install/navigation_module/lib/python3.14/site-packages/navigation_module/navigation_node.py", line 172, in _on_laser_scan
+[navigation_node-3]     self._trigger_replan(reason="LIDAR_SCAN_OBSTACLE")
+[navigation_node-3]     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[navigation_node-3]   File "/home/phong/drone-sim/install/navigation_module/lib/python3.14/site-packages/navigation_module/navigation_node.py", line 180, in _trigger_replan
+[navigation_node-3]     leg, _ = self.planner.plan_leg_enu(
+[navigation_node-3]              ~~~~~~~~~~~~~~~~~~~~~~~~~^
+[navigation_node-3]         self.pose_enu,
+[navigation_node-3]         ^^^^^^^^^^^^^^
+[navigation_node-3]     ...<2 lines>...
+[navigation_node-3]         extra_obstacles=extra,
+[navigation_node-3]         ^^^^^^^^^^^^^^^^^^^^^^
+[navigation_node-3]     )
+[navigation_node-3]     ^
+[navigation_node-3]   File "/home/phong/drone-sim/install/navigation_module/lib/python3.14/site-packages/navigation_module/planner_core.py", line 136, in plan_leg_enu
+[navigation_node-3]     planner, active_obs = self._build_astar(bounds_xy, extra_obstacles, resolution_m)
+[navigation_node-3]                           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[navigation_node-3]   File "/home/phong/drone-sim/install/navigation_module/lib/python3.14/site-packages/navigation_module/planner_core.py", line 105, in _build_astar
+[navigation_node-3]     all_obs.extend(load_tall_obstacles("", extra_obstacles=extra_obstacles))
+[navigation_node-3]                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[navigation_node-3]   File "/home/phong/drone-sim/install/navigation_module/lib/python3.14/site-packages/navigation_module/planner_core.py", line 37, in load_tall_obstacles
+[navigation_node-3]     with path.open("r", encoding="utf-8") as f:
+[navigation_node-3]          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+[navigation_node-3]   File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+[navigation_node-3]     return io.open(self, mode, buffering, encoding, errors, newline)
+[navigation_node-3]            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[navigation_node-3] IsADirectoryError: [Errno 21] Is a directory: '.'
+[ERROR] [navigation_node-3]: process has died [pid 23941, exit code 1, cmd '/home/phong/drone-sim/install/navigation_module/lib/navigation_module/navigation_node --ros-args -r __node:=navigation_node --params-file /home/phong/drone-sim/install/navigation_module/share/navigation_module/config/navigation_config.yaml --params-file /tmp/launch_params_1e69t9s3'].
+[parameter_bridge-1] [INFO] [1798278956.317867371] [rclcpp]: signal_handler(signum=2)
+[decision_node-2] Traceback (most recent call last):
+[decision_node-2]   File "/home/phong/drone-sim/install/decision_module/lib/decision_module/decision_node", line 33, in <module>
+[decision_node-2]     sys.exit(load_entry_point('decision-module==0.1.0', 'console_scripts', 'decision_node')())
+[decision_node-2]              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[decision_node-2]   File "/home/phong/drone-sim/install/decision_module/lib/python3.14/site-packages/decision_module/decision_node.py", line 163, in main
+[decision_node-2]     rclpy.spin(node)
+[decision_node-2]     ~~~~~~~~~~^^^^^^
+[decision_node-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/__init__.py", line 324, in spin
+[decision_node-2]     executor.spin_once()
+[decision_node-2]     ~~~~~~~~~~~~~~~~~~^^
+[decision_node-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 1020, in spin_once
+[decision_node-2]     self._spin_once_impl(timeout_sec)
+[decision_node-2]     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+[decision_node-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 1000, in _spin_once_impl
+[decision_node-2]     handler, entity, node = self.wait_for_ready_callbacks(
+[decision_node-2]                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+[decision_node-2]         timeout_sec, None, wait_condition)
+[decision_node-2]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[decision_node-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 970, in wait_for_ready_callbacks
+[decision_node-2]     return next(self._cb_iter)
+[decision_node-2]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 848, in _wait_for_ready_callbacks
+[decision_node-2]     wait_set = _rclpy.WaitSet(
+[decision_node-2]         entity_count.num_subscriptions,
+[decision_node-2]     ...<4 lines>...
+[decision_node-2]         entity_count.num_events,
+[decision_node-2]         self._context.handle)
+[decision_node-2] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutdown() was called., at ./src/rcl/wait.c:110
+[perception_node-4] Traceback (most recent call last):
+[perception_node-4]   File "/home/phong/drone-sim/install/perception_module/lib/perception_module/perception_node", line 33, in <module>
+[perception_node-4]     sys.exit(load_entry_point('perception-module==0.1.0', 'console_scripts', 'perception_node')())
+[perception_node-4]              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+[perception_node-4]   File "/home/phong/drone-sim/install/perception_module/lib/python3.14/site-packages/perception_module/perception_node.py", line 129, in main
+[perception_node-4]     rclpy.spin(node)
+[perception_node-4]     ~~~~~~~~~~^^^^^^
+[perception_node-4]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/__init__.py", line 324, in spin
+[perception_node-4]     executor.spin_once()
+[perception_node-4]     ~~~~~~~~~~~~~~~~~~^^
+[perception_node-4]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 1020, in spin_once
+[perception_node-4]     self._spin_once_impl(timeout_sec)
+[perception_node-4]     ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+[perception_node-4]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 1000, in _spin_once_impl
+[perception_node-4]     handler, entity, node = self.wait_for_ready_callbacks(
+[perception_node-4]                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+[perception_node-4]         timeout_sec, None, wait_condition)
+[perception_node-4]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[perception_node-4]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 970, in wait_for_ready_callbacks
+[perception_node-4]     return next(self._cb_iter)
+[perception_node-4]   File "/opt/ros/lyrical/lib/python3.14/site-packages/rclpy/executors.py", line 848, in _wait_for_ready_callbacks
+[perception_node-4]     wait_set = _rclpy.WaitSet(
+[perception_node-4]         entity_count.num_subscriptions,
+[perception_node-4]     ...<4 lines>...
+[perception_node-4]         entity_count.num_events,
+[perception_node-4]         self._context.handle)
+[perception_node-4] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutdown() was called., at ./src/rcl/wait.c:110

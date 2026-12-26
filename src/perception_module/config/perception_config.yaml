@@ -1,0 +1,15 @@
+perception_node:
+  ros__parameters:
+    camera_topic: "/world/farm_5ha_project/model/x500_lidar_cam_0/link/camera_link/sensor/camera/image"
+    mission_id: "approach-01"
+    frame_id: "farm_world_enu"
+    ground_truth_csv: "/home/phong/drone-sim/simulation/farm_5ha_project/config/crop_ground_truth.csv"
+    evidence_dir: "/home/phong/drone-sim/runtime_logs/perception"
+    save_evidence: false
+    hsv_yellow_lower: [15, 100, 100]
+    hsv_yellow_upper: [35, 255, 255]
+    hsv_red_lower: [0, 100, 100]
+    hsv_red_upper: [15, 255, 255]
+    min_ratio_threshold: 0.005
+    valid_ratio_for_high_conf: 0.025
+    default_camera_world_xyz: [65.0, -90.0, 9.0]

@@ -1,0 +1,89 @@
+[B-1] Connecting PX4 SITL via MAVSDK...
+[B-2] PX4 Connected. Waiting for home GPS...
+[B-2] waiting... global=False home=True local=False gyr=False acc=False mag=False armable=False
+[B-2] Health OK: global=True home=True local=True mag=True armable=True
+HOME_CONFIRMED lat=37.4116685 lon=-121.9988788 home_enu=[0, -56, 0.35]
+[B-2b] Waiting for PX4 EKF2 & pre-arm checks (is_armable)...
+ARMABLE_CONFIRMED=1 (after 0s)
+[B-CFG-WARN] set_maximum_speed failed: 'Action' object has no attribute 'set_maximum_speed'
+[B-CFG] MPC_XY_VEL_MAX=6.0 OK
+[B-CFG] MPC_XY_CRUISE=4.0 OK
+[B-CFG] MPC_ACC_HOR=2.4 OK
+[B-CFG] MPC_JERK_AUTO=3.0 OK
+[B-CFG] MPC_Z_VEL_MAX_UP=3.5 OK
+[B-CFG] MPC_Z_VEL_MAX_DN=2.5 OK
+ARM_ACCEPTED=1
+AIRBORNE_CONFIRMED=1 alt=2.57m
+[B-SPD] set_current_speed(4.00 m/s) OK
+[B-EXEC] decision_id=1 action=CONTINUE_TO_WAYPOINT carrot=[-21.1, -45.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=57 action=CONTINUE_TO_WAYPOINT carrot=[-21.1, 5.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=149 action=CONTINUE_TO_WAYPOINT carrot=[-10.55, 5.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=180 action=CONTINUE_TO_WAYPOINT carrot=[-10.55, -45.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=273 action=CONTINUE_TO_WAYPOINT carrot=[0.0, -45.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=305 action=CONTINUE_TO_WAYPOINT carrot=[0.0, 5.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=397 action=CONTINUE_TO_WAYPOINT carrot=[10.55, 5.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=427 action=CONTINUE_TO_WAYPOINT carrot=[10.55, -45.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=515 action=CONTINUE_TO_WAYPOINT carrot=[21.1, -45.5, 12.15] speed=4.00m/s
+[B-EXEC] decision_id=547 action=CONTINUE_TO_WAYPOINT carrot=[21.1, 5.5, 12.15] speed=4.00m/s
+RTL_FAST_FLEX=1 decision_id=640 d_xy=64.4m cruise_agl=6.0m stage=DETOUR detour=[11.2, -27.01]
+[B-SPD] set_current_speed(6.00 m/s) OK
+[B-SPD] set_current_speed(3.50 m/s) OK
+[B-SPD] set_current_speed(1.50 m/s) OK
+RTL_SOFT_LAND=1 d_xy=1.76m agl=2.99m
+[B-SERVICE] Landed at pad (err=0.77m, bat=74.8%, tank=0ml) -> Recharging & Refilling (6s)...
+[B-SERVICE] SERVICE COMPLETE (bat=100.0%, tank=1000ml) -> RESUME!
+HOLD_CONFIRMED=1 decision_id=816
+ARM_ACCEPTED=1
+AIRBORNE_CONFIRMED=1 alt=2.45m
+[B-SPD] set_current_speed(4.00 m/s) OK
+[B-EXEC] decision_id=827 action=CONTINUE_TO_WAYPOINT carrot=[-4.1, -44.9, 4.85] speed=4.00m/s
+[B-EXEC] decision_id=845 action=CONTINUE_TO_WAYPOINT carrot=[-4.1, -44.9, 7.35] speed=4.00m/s
+[B-EXEC] decision_id=852 action=CONTINUE_TO_WAYPOINT carrot=[-4.1, -44.9, 4.85] speed=4.00m/s
+[B-SPD] set_current_speed(1.50 m/s) OK
+SPRAY_ACTIVE=1 target_id=area_02
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=1000/1000ml (100.0%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=979/1000ml (97.9%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=958/1000ml (95.8%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=937/1000ml (93.7%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=916/1000ml (91.6%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=895/1000ml (89.5%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=874/1000ml (87.4%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=853/1000ml (85.3%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=832/1000ml (83.2%) t=1/6s
+SPRAY_ACTIVE=0 target_id=area_02
+SPRAY_ACTIVE=1 target_id=area_02
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=822/1000ml (82.2%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=801/1000ml (80.1%) t=1/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=780/1000ml (78.0%) t=1/6s
+SPRAY_ACTIVE=0 target_id=area_02
+SPRAY_ACTIVE=1 target_id=area_02
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=759/1000ml (75.9%) t=2/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=738/1000ml (73.8%) t=2/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=717/1000ml (71.7%) t=2/6s
+SPRAY_ACTIVE=0 target_id=area_02
+SPRAY_ACTIVE=1 target_id=area_02
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=712/1000ml (71.2%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=692/1000ml (69.2%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=671/1000ml (67.1%) t=3/6s
+SPRAY_ACTIVE=0 target_id=area_02
+SPRAY_ACTIVE=1 target_id=area_02
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=655/1000ml (65.5%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=635/1000ml (63.5%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=614/1000ml (61.4%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=593/1000ml (59.3%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=572/1000ml (57.2%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=551/1000ml (55.1%) t=3/6s
+SPRAY_ACTIVE=0 target_id=area_02
+SPRAY_ACTIVE=1 target_id=area_02
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=549/1000ml (54.9%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=527/1000ml (52.7%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=506/1000ml (50.6%) t=3/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=485/1000ml (48.5%) t=3/6s
+SPRAY_ACTIVE=0 target_id=area_02
+SPRAY_ACTIVE=1 target_id=area_02
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=472/1000ml (47.2%) t=4/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=451/1000ml (45.1%) t=4/6s
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=430/1000ml (43.0%) t=4/6s
+SPRAY_ACTIVE=0 target_id=area_02
+SPRAY_ACTIVE=1 target_id=area_02
+[B-SPRAY] target=area_02 color=YELLOW level=MEDIUM rate=25ml/s tank=420/1000ml (42.0%) t=4/6s

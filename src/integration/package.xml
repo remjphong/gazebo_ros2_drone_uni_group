@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>integration</name>
+  <version>0.1.0</version>
+  <description>Integration launch files for Drone Farm 5 ha</description>
+  <maintainer email="student@example.com">Drone Farm Team</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>decision_module</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
